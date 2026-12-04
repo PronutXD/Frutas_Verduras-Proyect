@@ -230,8 +230,8 @@
                             </p>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            <span class="text-base sm:text-lg font-extrabold text-cv-dark">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-base sm:text-lg font-extrabold text-cv-dark whitespace-nowrap">
                                 L --
                             </span>
                             <button 
@@ -276,8 +276,8 @@
                                 Rodajas tropicales intensas
                             </p>
                         </div>
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            <span class="text-base sm:text-lg font-extrabold text-cv-dark">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-base sm:text-lg font-extrabold text-cv-dark whitespace-nowrap">
                                 L --
                             </span>
                             <button 
@@ -319,8 +319,8 @@
                                 Chips naturales extra crocantes
                             </p>
                         </div>
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            <span class="text-base sm:text-lg font-extrabold text-cv-dark">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-base sm:text-lg font-extrabold text-cv-dark whitespace-nowrap">
                                 L --
                             </span>
                             <button 
@@ -362,8 +362,8 @@
                                 Mango, piña y banano surtidos
                             </p>
                         </div>
-                        <div class="flex items-center justify-between gap-2 pt-1">
-                            <span class="text-base sm:text-lg font-extrabold text-cv-dark">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-base sm:text-lg font-extrabold text-cv-dark whitespace-nowrap">
                                 L --
                             </span>
                             <button 
