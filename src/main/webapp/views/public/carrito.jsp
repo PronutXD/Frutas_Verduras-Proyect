@@ -24,18 +24,7 @@
 </head>
 <body class="bg-cv-cream text-cv-dark font-sans antialiased min-h-screen">
 
-    <%-- CABECERA (reemplazar por tu header compartido al modularizar) --%>
-    <header class="sticky top-0 z-40 bg-cv-cream/95 backdrop-blur-md border-b border-cv-dark/10">
-        <div class="max-w-6xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-            <a href="${pageContext.request.contextPath}/" aria-label="Volver al catálogo" class="flex items-center gap-2 min-h-11">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></svg>
-                <span class="text-sm sm:text-lg font-extrabold tracking-tight">CRISPA <span class="text-cv-green">VERDE</span></span>
-            </a>
-            <div class="flex items-center gap-1">
-                <button type="button" aria-label="Perfil" class="p-3 rounded-full hover:bg-cv-dark/5 cursor-pointer"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M16 6a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4.5 20a7.5 7.5 0 0 1 15 0"/></svg></button>
-            </div>
-        </div>
-    </header>
+    <%@ include file="componets/navbars/navbar-carrito.jsp" %>
 
     <main class="max-w-6xl mx-auto px-4 py-6 pb-28 lg:pb-12 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -53,80 +42,22 @@
 
             <%-- COLUMNA IZQUIERDA: cambia según el paso --%>
             <div class="min-w-0 space-y-4">
-                <section id="pasoCarrito" class="space-y-4">
-                    <ul id="lista" class="space-y-3"></ul>
-                    <a href="${pageContext.request.contextPath}/" class="inline-flex items-center min-h-11 text-sm font-semibold underline">&larr; Seguir comprando</a>
+                <%@ include file="componets/carrito/producto.jsp" %>
 
-                    <%-- Cómo funciona --%>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="rounded-2xl bg-cv-dark text-white p-4 space-y-1"><p class="text-xs font-bold text-cv-orange">1. Pides</p><p class="text-sm">Eliges tus productos y envías el pedido.</p></div>
-                        <div class="rounded-2xl bg-cv-dark text-white p-4 space-y-1"><p class="text-xs font-bold text-cv-orange">2. Coordinamos</p><p class="text-sm">Te contactamos por teléfono o WhatsApp.</p></div>
-                        <div class="rounded-2xl bg-cv-dark text-white p-4 space-y-1"><p class="text-xs font-bold text-cv-orange">3. Pagas al recibir</p><p class="text-sm">Sin pagos en línea, pagas al entregarte.</p></div>
-                    </div>
+                <%@ include file="componets/carrito/entrega.jsp" %>
 
-                    <%-- Sugerencias (luego se llenan desde la BD) --%>
-                    <div class="space-y-3 pt-2">
-                        <h2 class="font-bold">Quizá también te guste</h2>
-                        <ul id="sugeridos" class="grid grid-cols-2 md:grid-cols-3 gap-3"></ul>
-                    </div>
-                </section>
-
-                <div id="vacio" class="hidden bg-white rounded-2xl border border-cv-dark/10 p-4 md:p-5 text-center space-y-3 py-12">
-                    <p class="font-bold">Tu pedido está vacío</p>
-                    <a href="${pageContext.request.contextPath}/" class="inline-block px-5 py-3 rounded-xl bg-cv-dark text-white text-sm font-bold">Ver productos</a>
-                </div>
-
-                <%-- PASO 2: ENTREGA (aquí se exigirá la sesión iniciada) --%>
-                <form id="pasoEntrega" class="hidden bg-white rounded-2xl border border-cv-dark/10 p-4 md:p-5 space-y-4">
-                    <h2 class="font-bold">¿Dónde te lo entregamos?</h2>
-                    <p class="text-xs text-cv-dark/70">Usaremos estos datos solo para gestionar tu pedido.</p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div><label for="telefono" class="block text-xs font-semibold mb-1">Teléfono o WhatsApp</label>
-                            <input id="telefono" type="tel" required maxlength="20" autocomplete="tel" class="w-full px-3 py-3 rounded-xl border border-cv-dark/20 bg-white text-base"></div>
-                        <div><label for="lugar" class="block text-xs font-semibold mb-1">Lugar de entrega</label>
-                            <input id="lugar" type="text" required maxlength="255" class="w-full px-3 py-3 rounded-xl border border-cv-dark/20 bg-white text-base"></div>
-                    </div>
-                    <button type="button" id="volver" class="min-h-11 text-sm font-semibold underline cursor-pointer">&larr; Volver a mi pedido</button>
-                </form>
-
-                <%-- PASO 3: CONFIRMACIÓN --%>
-                <section id="pasoListo" class="hidden bg-white rounded-2xl border border-cv-dark/10 p-4 md:p-5 text-center space-y-3 py-12">
-                    <p class="text-xl font-extrabold">Recibimos tu pedido</p>
-                    <span class="inline-block px-3 py-1 rounded-full bg-cv-orange/25 text-xs font-bold">PENDIENTE</span>
-                    <p class="text-sm text-cv-dark/75 max-w-md mx-auto">Te contactaremos para coordinar la entrega. Pagas al recibirlo.</p>
-                    <button type="button" disabled class="min-h-12 px-5 rounded-xl border border-cv-dark/20 text-sm font-bold opacity-60">Descargar comprobante (pendiente de conectar)</button>
-                </section>
+                <%@ include file="componets/carrito/listo.jsp" %>
             </div>
 
             <%-- COLUMNA DERECHA: resumen fijo --%>
-            <aside id="resumen" aria-label="Resumen del pedido" class="lg:sticky lg:top-20 bg-white rounded-2xl border border-cv-dark/10 p-4 md:p-5 space-y-4">
-                <div class="flex items-center justify-between"><h2 class="font-bold">Resumen del pedido</h2>
-                    <button type="button" id="cerrarResumen" class="lg:hidden w-11 h-11 -mr-2 text-xl cursor-pointer" aria-label="Cerrar resumen">&times;</button></div>
-                <ul id="lineas" class="space-y-3 text-sm"></ul>
-                <dl class="border-t border-cv-dark/10 pt-3 space-y-2 text-sm">
-                    <div class="flex justify-between"><dt>Subtotal</dt><dd id="subtotal">L --</dd></div>
-                    <div class="flex justify-between"><dt>Forma de pago</dt><dd class="font-semibold">Contra entrega</dd></div>
-                    <div class="flex justify-between text-lg font-extrabold pt-1"><dt>Total a pagar</dt><dd id="total">L --</dd></div>
-                </dl>
-                <button type="button" id="continuar" class="w-full min-h-12 rounded-xl bg-cv-dark hover:bg-cv-green text-white text-sm font-bold cursor-pointer">Continuar</button>
-                <button type="submit" form="pasoEntrega" id="confirmar" class="hidden w-full min-h-12 rounded-xl bg-cv-dark hover:bg-cv-green text-white text-sm font-bold cursor-pointer">Confirmar pedido</button>
-                <div class="rounded-xl bg-cv-green/10 p-3 text-xs space-y-1"><p class="font-bold">¿Dudas con tu pedido?</p><p>Escríbenos y te ayudamos antes de confirmar.</p></div>
-                <ul class="text-xs text-cv-dark/75 space-y-1.5 border-t border-cv-dark/10 pt-3">
-                    <li>&bull; Pagas al recibir tu pedido.</li>
-                    <li>&bull; Te contactamos para coordinar la entrega.</li>
-                    <li>&bull; Podrás descargar tu comprobante.</li>
-                </ul>
-            </aside>
+            <%@ include file="componets/carrito/resumen-pedido.jsp" %>
         </div>
     </main>
 
-    <%-- Barra flotante (solo celular / tablet) --%>
-    <div id="fondo" hidden class="fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
-    <div id="barra" class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-white border-t border-cv-dark/10 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-4 py-3 flex items-center gap-3">
-        <div class="min-w-0 flex-1"><p class="text-xs text-cv-dark/70 whitespace-nowrap">Total a pagar (<span id="barraItems">0</span>)</p><p id="barraTotal" class="text-lg font-extrabold leading-tight">L --</p></div>
-        <button type="button" id="barraBtn" class="min-h-12 px-5 rounded-xl bg-cv-dark hover:bg-cv-green text-white text-sm font-bold cursor-pointer">Continuar</button>
-    </div>
+    <%@ include file="componets/carrito/barra-flotante.jsp" %>
 
+    <%-- SCRIPT DE LA PÁGINA: controla el flujo (pasos, carrito, resumen y botones) de todos los componentes.
+         Va aquí porque toca elementos de varios componentes a la vez. Los sugeridos tienen su propio script. --%>
     <script>
         // Datos de ejemplo. precio: null se muestra como "L --"
         let carrito = [
@@ -223,18 +154,6 @@
             carrito = [];
             ver('pasoListo');
         });
-        const sugeridos = [
-            { nombre: 'Mango deshidratado', det: 'Bolsa 80 g' },
-            { nombre: 'Mix de frutas', det: 'Frasco' },
-            { nombre: 'Chips de verduras', det: 'Bolsa 50 g' }
-        ];
-        document.getElementById('sugeridos').innerHTML = sugeridos.map(function (p) {
-            return '<li class="bg-white rounded-2xl border border-cv-dark/10 p-3 space-y-2 last:hidden md:last:block">' +
-                '<div class="aspect-square rounded-xl bg-cv-cream border border-dashed border-cv-dark/25 flex items-center justify-center text-xs">Foto</div>' +
-                '<p class="text-sm font-bold leading-tight">' + p.nombre + '</p>' +
-                '<div class="flex items-center justify-between gap-2"><span class="text-xs text-cv-dark/70">' + p.det + '</span>' +
-                '<a href="${pageContext.request.contextPath}/" class="min-h-9 inline-flex items-center px-3 rounded-lg bg-cv-green/15 text-xs font-bold">Ver</a></div></li>';
-        }).join('');
         pintar();
     </script>
 </body>
