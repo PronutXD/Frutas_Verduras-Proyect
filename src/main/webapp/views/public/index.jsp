@@ -13,6 +13,9 @@
 
     <!-- Tailwind CSS v4 por CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- include para el funcionamiento de la pwa -->
+    <%@ include file="/views/pwa.jsp" %>
 
     <!-- Configuración de tema en Tailwind CSS v4 -->
     <style type="text/tailwindcss">

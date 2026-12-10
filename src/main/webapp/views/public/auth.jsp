@@ -8,6 +8,10 @@
     <title>${param.modo == 'registro' ? 'Crear cuenta' : 'Iniciar sesión'} | Crispa Verde</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- include para el funcionamiento de la pwa -->
+    <%@ include file="/views/pwa.jsp" %>
+    
     <style type="text/tailwindcss">
         @theme {
             --color-cv-dark: #14471F;

@@ -17,6 +17,9 @@
     <!-- DataTables 2 CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css">
 
+    <!-- include para el funcionamiento de la pwa -->
+    <%@ include file="/views/pwa.jsp" %>
+    
     <!-- Configuración de tema en Tailwind CSS v4 -->
     <style type="text/tailwindcss">
         @theme {
