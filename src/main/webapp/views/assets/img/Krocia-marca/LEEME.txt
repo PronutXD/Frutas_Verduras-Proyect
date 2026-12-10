@@ -1,0 +1,41 @@
+MARCA KROCIA - guía rápida
+==========================
+
+QUÉ USAR EN CADA LUGAR
+- Cabecera de la página (fondo crema) ........ 01-logo-web/krocia-cabecera-40px.png  (80px para pantallas retina)
+- Panel verde del login / secciones oscuras .. 01-logo-web/krocia-logo-vertical-oscuro.png o krocia-cabecera-oscuro-40px.png
+- Pie de página ............................... 01-logo-web/krocia-logo-horizontal.png
+- Icono pequeño (admin, chatbot, avatar) ...... 02-isotipo/krocia-isotipo-64px.png
+- PDF del comprobante de pedido ............... 06-redes-y-documentos/logo-comprobante-pdf-900px.png
+- Una sola tinta (sellos, impresión B/N) ...... 03-monocromo/
+- Vista previa al compartir el enlace ......... 06-redes-y-documentos/og-image-1200x630.png
+
+PWA (carpeta 04-pwa) - copia TODO el contenido junto al manifest.json
+- manifest.json con nombre, colores (#14471F / #FAFBF6) e iconos any, maskable y monochrome.
+- Iconos 48 a 512 px, pantallas de carga para iPhone/iPad.
+
+ICONOS DEL SISTEMA (carpeta 05-iconos-sistema): favicon.ico y PNG, apple-touch-icon, mstile.
+
+PEGAR EN <head> (ajusta las rutas a donde copies los archivos):
+
+<link rel="icon" href="assets/img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="assets/pwa/manifest.json">
+<meta name="theme-color" content="#14471F">
+<meta name="msapplication-TileImage" content="assets/img/mstile-150.png">
+<meta property="og:title" content="Krocia">
+<meta property="og:description" content="Frutas y verduras deshidratadas, hechas en Juticalpa.">
+<meta property="og:image" content="URL-COMPLETA-DE-TU-SITIO/assets/img/og-image-1200x630.png">
+
+Las rutas "src" dentro de manifest.json son relativas al propio manifest: deja los icon-*.png en su misma carpeta.
+La og:image necesita la URL completa (https://...) una vez publicado el sitio.
+
+EJEMPLO DE LOGO EN LA CABECERA (JSP):
+<img src="${pageContext.request.contextPath}/views/assets/img/krocia-cabecera-40px.png"
+     srcset="${pageContext.request.contextPath}/views/assets/img/krocia-cabecera-80px.png 2x"
+     alt="Krocia" height="40" class="h-10 w-auto">
+
+NOTA: todos los archivos salen de la imagen original del logo (tamaño máximo ~1000 px). Para imprimir en grande
+(empaques, lonas) pide a quien diseñó el logo la versión en vector (SVG/AI/PDF).
