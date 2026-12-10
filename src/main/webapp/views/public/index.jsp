@@ -38,7 +38,7 @@
 </head>
 <body class="bg-cv-cream text-cv-dark font-sans antialiased min-h-screen flex flex-col">
 
-    <%@ include file="componets/index/header.jsp" %>
+    <%@ include file="componets/navbars/navbar-catalogo.jsp" %>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-12">
         <%@ include file="componets/index/filtros.jsp" %>
