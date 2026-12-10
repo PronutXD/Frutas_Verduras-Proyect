@@ -38,5 +38,6 @@
         <%@ include file="componets/detalle-producto/resenas.jsp" %>
     </main>
 
+    <%@ include file="componets/chatbot-cliente.jsp" %>
 </body>
 </html>

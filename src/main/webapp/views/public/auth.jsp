@@ -79,5 +79,7 @@
         });
     });
 </script>
+
+    <%@ include file="componets/chatbot-cliente.jsp" %>
 </body>
 </html>
