@@ -100,7 +100,7 @@
       "name": "Mi pedido",
       "short_name": "Pedido",
       "description": "Ver los productos de tu pedido",
-      "url": "views/public/carrito.jsp",
+      "url": "carrito",
       "icons": [
         {
           "src": "views/assets/img/Krocia-marca/04-pwa/icon-96.png",

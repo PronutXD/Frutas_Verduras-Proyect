@@ -6,32 +6,9 @@
 <header class="sticky top-0 z-40 bg-cv-cream/95 backdrop-blur-md border-b border-cv-dark/10">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
 
-        <!-- Marca / Logo (Apunta a tu ruta de recursos, ej. assets/img/logo-crispa-verde.jpg) -->
-        <a href="${pageContext.request.contextPath}/catalogo" class="flex items-center gap-2.5 shrink-0 group">
-            <img 
-                src="${pageContext.request.contextPath}/assets/img/logo-crispa-verde.jpg" 
-                alt="Logo Crispa Verde" 
-                class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-cover border border-cv-dark/10 bg-white shadow-xs"
-                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-            >
-            <!-- Respaldo visual SVG fiel al logo si aún no se ha copiado el archivo de imagen -->
-            <div class="hidden w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white border border-cv-dark/10 flex items-center justify-center shadow-xs">
-                <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M14 48C8.5 41.5 6 33 7.5 24C10 11.5 21 5 32 5C43 5 54 11.5 56.5 24C58 33 55.5 41.5 50 48" stroke="#14471F" stroke-width="2.5" stroke-linecap="round"/>
-                    <path d="M15 28H22V41C22 47.5 26 51 30 52V56C21.5 54.5 15 48.5 15 40V28Z" fill="#F7A51D"/>
-                    <path d="M49 28H42V41C42 47.5 38 51 34 52V56C42.5 54.5 49 48.5 49 40V28Z" fill="#F7A51D"/>
-                    <path d="M31 48C23 45 20 36 22 28C28 31 31 38 31 48Z" fill="#14471F"/>
-                    <path d="M33 48C41 45 44 36 42 28C36 31 33 38 33 48Z" fill="#4AA64A"/>
-                    <path d="M32 28V16M32 21C27 19 24 15 24 12C28 12 31 15 32 21ZM32 21C37 19 40 15 40 12C36 12 33 15 32 21Z" stroke="#14471F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="32" cy="10" r="2.5" fill="#14471F"/>
-                </svg>
-            </div>
-
-            <div class="leading-none">
-                <span class="text-base sm:text-lg font-extrabold tracking-tight text-cv-dark">CRISPA</span>
-                <span class="inline-block w-1.5 h-1.5 rounded-full bg-cv-green mx-0.5 align-middle"></span>
-                <span class="text-base sm:text-lg font-extrabold tracking-tight text-cv-green">VERDE</span>
-            </div>
+        <!-- Marca / Logo -->
+        <a href="${pageContext.request.contextPath}/catalogo" aria-label="Krocia, ir al catálogo" class="flex items-center shrink-0">
+            <img src="${pageContext.request.contextPath}/views/assets/img/Krocia-marca/01-logo-web/krocia-cabecera-40px.png" srcset="${pageContext.request.contextPath}/views/assets/img/Krocia-marca/01-logo-web/krocia-cabecera-80px.png 2x" alt="Krocia" width="125" height="40" class="h-8 sm:h-10 w-auto">
         </a>
 
         <!-- Barra de búsqueda (Visible en escritorio y desplegable en móvil) -->

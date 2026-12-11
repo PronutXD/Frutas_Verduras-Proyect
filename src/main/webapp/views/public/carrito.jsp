@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi pedido | Crispa Verde</title>
+    <title>Mi pedido | Krocia</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
@@ -23,6 +23,7 @@
         }
         #resumen[hidden], #barra[hidden], #fondo[hidden] { display: none !important; }
     </style>
+    <%@ include file="/views/pwa.jsp" %>
 </head>
 <body class="bg-cv-cream text-cv-dark font-sans antialiased min-h-screen">
 

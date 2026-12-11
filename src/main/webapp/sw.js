@@ -6,7 +6,7 @@
  *
  * QUÉ HACE
  *  1. Al instalarse guarda el "esqueleto" mínimo: la página sin conexión, el manifest y los íconos principales.
- *  2. Catálogo y detalle de producto: red primero. Si el servidor tarda más de 4 s (Render dormido) o no hay
+ *  2. Catálogo (/catalogo) y detalle (/producto?id=): red primero. Si el servidor tarda más de 4 s (Render dormido) o no hay
  *     internet, muestra la última copia guardada.
  *  3. Imágenes y recursos de views/assets, y las librerías externas de la tienda (Tailwind, Montserrat y fotos):
  *     se sirven de la copia guardada y se actualizan en segundo plano.
@@ -18,7 +18,7 @@
 'use strict';
 
 // Cambia este número cada vez que modifiques este archivo o quieras forzar que se renueven las copias guardadas.
-const VERSION = 'v1';
+const VERSION = 'v2';
 
 const CACHE_BASE = 'krocia-base-' + VERSION;
 const CACHE_PAGINAS = 'krocia-paginas-' + VERSION;
@@ -48,16 +48,15 @@ const BASE_OPCIONAL = [
 // Páginas públicas cuya última copia puede mostrarse sin conexión (ruta relativa a la raíz de la app).
 function esPaginaGuardable(ruta) {
     return ruta === '' ||
-        ruta === 'index.jsp' ||
-        ruta === 'views/public/index.jsp' ||
-        ruta.indexOf('views/public/detalle-producto.jsp') === 0;
+        ruta === 'catalogo' ||                              // /catalogo y /catalogo?categoria=...&q=...
+        ruta === 'producto';                                // /producto?id=...  (detalle)
 }
 
 // Rutas que jamás se guardan ni se sirven de copia: sesión, administración y servlets.
 const SOLO_RED = [
     'views/privete/', 'views/private/',
     'resources/', 'api/',
-    'login', 'logout', 'registro', 'pedido', 'comprobante', 'chatbot'
+    'login', 'logout', 'salir', 'registro', 'carrito', 'pedido', 'resena', 'comprobante', 'chatbot'
 ];
 
 // Servidores externos que usa la tienda y cuyas respuestas se pueden guardar.

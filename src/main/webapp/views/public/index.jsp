@@ -5,7 +5,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <title>Crispa Verde | Frutas y Verduras Deshidratadas</title>
+    <title>Krocia | Frutas y Verduras Deshidratadas</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -38,6 +38,7 @@
             scrollbar-width: none;
         }
     </style>
+    <%@ include file="/views/pwa.jsp" %>
 </head>
 <body class="bg-cv-cream text-cv-dark font-sans antialiased min-h-screen flex flex-col">
 

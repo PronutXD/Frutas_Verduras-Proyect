@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${param.modo == 'registro' ? 'Crear cuenta' : 'Iniciar sesión'} | Crispa Verde</title>
+    <title>${param.modo == 'registro' ? 'Crear cuenta' : 'Iniciar sesión'} | Krocia</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
@@ -17,6 +17,7 @@
             --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
         }
     </style>
+    <%@ include file="/views/pwa.jsp" %>
 </head>
 <body class="bg-cv-cream text-cv-dark font-sans antialiased min-h-screen">
 <div class="min-h-screen lg:grid lg:grid-cols-2">
@@ -25,7 +26,7 @@
     <aside class="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:self-start overflow-hidden bg-cv-dark text-white p-12 flex-col justify-between">
         <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-cv-green/30"></div>
         <div class="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-cv-orange/20"></div>
-        <a href="${pageContext.request.contextPath}/catalogo" class="relative text-2xl font-extrabold tracking-tight">CRISPA <span class="text-cv-green">VERDE</span></a>
+        <a href="${pageContext.request.contextPath}/catalogo" aria-label="Krocia, ir al catálogo" class="relative inline-block"><img src="${pageContext.request.contextPath}/views/assets/img/Krocia-marca/01-logo-web/krocia-cabecera-oscuro-80px.png" alt="Krocia" width="250" height="80" class="h-14 w-auto"></a>
         <div class="relative space-y-8 max-w-md">
             <h2 class="text-4xl font-extrabold leading-tight">Frutas y verduras deshidratadas, hechas en Juticalpa.</h2>
             <ul class="space-y-4 text-sm">
@@ -39,7 +40,7 @@
 
     <main class="flex flex-col min-h-screen">
         <header class="lg:hidden bg-cv-dark text-white px-4 py-5 text-center">
-            <a href="${pageContext.request.contextPath}/catalogo" class="text-xl font-extrabold tracking-tight">CRISPA <span class="text-cv-green">VERDE</span></a>
+            <a href="${pageContext.request.contextPath}/catalogo" aria-label="Krocia, ir al catálogo" class="inline-block"><img src="${pageContext.request.contextPath}/views/assets/img/Krocia-marca/01-logo-web/krocia-cabecera-oscuro-40px.png" srcset="${pageContext.request.contextPath}/views/assets/img/Krocia-marca/01-logo-web/krocia-cabecera-oscuro-80px.png 2x" alt="Krocia" width="125" height="40" class="h-10 w-auto"></a>
         </header>
         <div class="hidden lg:flex justify-end px-12 pt-8">
             <a href="${pageContext.request.contextPath}/catalogo" class="text-sm font-semibold underline">&larr; Volver al catálogo</a>

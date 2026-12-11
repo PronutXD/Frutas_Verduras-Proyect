@@ -17,11 +17,11 @@
         <span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-cv-orange border-2 border-white"></span>
     </button>
 
-    <section id="cbClientePanel" hidden role="dialog" aria-label="Asistente Crispa Verde"
+    <section id="cbClientePanel" hidden role="dialog" aria-label="Asistente Krocia"
              class="fixed z-50 inset-0 md:inset-auto md:right-4 md:bottom-4 md:w-[380px] md:h-[560px] md:max-h-[calc(100vh-2rem)] md:rounded-2xl bg-cv-cream md:border md:border-cv-dark/15 md:shadow-2xl flex flex-col overflow-hidden">
         <header class="bg-cv-dark text-white px-4 py-3 flex items-center gap-3 shrink-0">
-            <div class="w-10 h-10 rounded-full bg-cv-green flex items-center justify-center font-extrabold">C</div>
-            <div class="flex-1 min-w-0"><p class="font-bold leading-tight">Asistente Crispa Verde</p><p class="text-xs text-white/75">Respondo tus dudas al instante</p></div>
+            <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0"><img src="${pageContext.request.contextPath}/views/assets/img/Krocia-marca/02-isotipo/krocia-isotipo-64px.png" alt="Krocia" width="26" height="24" class="h-6 w-auto"></div>
+            <div class="flex-1 min-w-0"><p class="font-bold leading-tight">Asistente Krocia</p><p class="text-xs text-white/75">Respondo tus dudas al instante</p></div>
             <button type="button" id="cbClienteCerrar" aria-label="Cerrar" class="w-11 h-11 -mr-2 text-2xl cursor-pointer">&times;</button>
         </header>
 
@@ -89,7 +89,7 @@
         b.addEventListener('click', function () { preguntar(f.p); });
         chips.appendChild(b);
     });
-    burbuja('bot', '¡Hola! Soy el asistente de Crispa Verde. Pregúntame sobre pedidos, pagos, entregas o nuestros productos.');
+    burbuja('bot', '¡Hola! Soy el asistente de Krocia. Pregúntame sobre pedidos, pagos, entregas o nuestros productos.');
 
     abrir.addEventListener('click', function () { abrirPanel(true); });
     document.getElementById('cbClienteCerrar').addEventListener('click', function () { abrirPanel(false); });
