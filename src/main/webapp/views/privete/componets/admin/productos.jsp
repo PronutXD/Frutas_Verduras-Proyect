@@ -59,84 +59,16 @@
 </section>
 
 <script>
-    let productosData = [
-        {
-            id: 'PRD-01',
-            imagen_url: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=300&q=80',
-            nombre: 'Mango Deshidratado',
-            categoria: 'Frutas',
-            presentacion: 'Bolsa 80 g',
-            precio: 95,
-            estado: 'DISPONIBLE',
-            existencia: 42,
-            desglose: {
-                inicial: 60,
-                entradas: 20,
-                vendidas: 31,
-                muestras: 5,
-                devoluciones: 1,
-                ajustes: -3,
-                existencia: 42
-            }
-        },
-        {
-            id: 'PRD-02',
-            imagen_url: 'https://images.unsplash.com/photo-1589820296156-2454bb8a6ad1?auto=format&fit=crop&w=300&q=80',
-            nombre: 'Piña Deshidratada',
-            categoria: 'Frutas',
-            presentacion: 'Bolsa 80 g',
-            precio: 90,
-            estado: 'DISPONIBLE',
-            existencia: 28,
-            desglose: {
-                inicial: 40,
-                entradas: 15,
-                vendidas: 22,
-                muestras: 4,
-                devoluciones: 0,
-                ajustes: -1,
-                existencia: 28
-            }
-        },
-        {
-            id: 'PRD-03',
-            imagen_url: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=80',
-            nombre: 'Banano Deshidratado',
-            categoria: 'Frutas',
-            presentacion: 'Bolsa 75 g',
-            precio: 75,
-            estado: 'DISPONIBLE',
-            existencia: 35,
-            desglose: {
-                inicial: 50,
-                entradas: 10,
-                vendidas: 20,
-                muestras: 5,
-                devoluciones: 0,
-                ajustes: 0,
-                existencia: 35
-            }
-        },
-        {
-            id: 'PRD-04',
-            imagen_url: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=300&q=80',
-            nombre: 'Mix de Frutas',
-            categoria: 'Mix',
-            presentacion: 'Bolsa 120 g',
-            precio: 105,
-            estado: 'DISPONIBLE',
-            existencia: 19,
-            desglose: {
-                inicial: 30,
-                entradas: 12,
-                vendidas: 18,
-                muestras: 4,
-                devoluciones: 0,
-                ajustes: -1,
-                existencia: 19
-            }
-        }
-    ];
+    let productosData = [];
+
+    async function cargarProductos() {
+        productosData = await api('productos');
+    }
+
+    // Imagen del producto; si no tiene, se muestra el isotipo de Krocia
+    function imgProducto(pr) {
+        return pr.imagen_url || (RAIZ + '/views/assets/img/Krocia-marca/02-isotipo/krocia-isotipo-64px.png');
+    }
 
     let dtProductos = null;
     let textoFiltroProducto = '';
@@ -165,13 +97,13 @@
             cardsContainer.innerHTML = filtrados.map(function (pr) {
                 return (
                     '<article onclick="abrirDetalleProducto(\'' + pr.id + '\')" class="bg-white rounded-2xl border border-cv-dark/10 p-3.5 shadow-xs flex items-center gap-3.5 active:scale-[0.99] transition cursor-pointer">' +
-                        '<img src="' + pr.imagen_url + '" alt="' + pr.nombre + '" class="w-16 h-16 rounded-xl object-cover border border-cv-dark/10 shrink-0 bg-cv-cream">' +
+                        '<img src="' + escapar(imgProducto(pr)) + '" alt="' + escapar(pr.nombre) + '" class="w-16 h-16 rounded-xl object-cover border border-cv-dark/10 shrink-0 bg-cv-cream">' +
                         '<div class="flex-1 min-w-0">' +
                             '<div class="flex items-center justify-between gap-2">' +
-                                '<h3 class="text-sm font-bold text-cv-dark truncate">' + pr.nombre + '</h3>' +
+                                '<h3 class="text-sm font-bold text-cv-dark truncate">' + escapar(pr.nombre) + '</h3>' +
                                 badgeEstadoProducto(pr.estado) +
                             '</div>' +
-                            '<p class="text-xs text-cv-dark/65 mt-0.5">' + pr.categoria + ' &bull; ' + pr.presentacion + '</p>' +
+                            '<p class="text-xs text-cv-dark/65 mt-0.5">' + escapar(pr.categoria) + ' &bull; ' + escapar(pr.presentacion) + '</p>' +
                             '<div class="mt-2 flex items-center justify-between">' +
                                 '<span class="text-sm font-extrabold text-cv-dark">' + formatLempiras(pr.precio) + '</span>' +
                                 '<span class="text-xs font-bold text-cv-green">Existencia: ' + pr.existencia + '</span>' +
@@ -192,13 +124,13 @@
                 '<tr data-producto-id="' + pr.id + '">' +
                     '<td>' +
                         '<div class="flex items-center gap-2">' +
-                            '<img src="' + pr.imagen_url + '" alt="' + pr.nombre + '" class="w-10 h-10 rounded-lg object-cover border border-cv-dark/10 shrink-0">' +
-                            '<span class="text-xs text-cv-dark/55 max-w-[140px] truncate">' + pr.imagen_url + '</span>' +
+                            '<img src="' + escapar(imgProducto(pr)) + '" alt="' + escapar(pr.nombre) + '" class="w-10 h-10 rounded-lg object-cover border border-cv-dark/10 shrink-0">' +
+                            '<span class="text-xs text-cv-dark/55 max-w-[140px] truncate">' + escapar(pr.imagen_url) + '</span>' +
                         '</div>' +
                     '</td>' +
-                    '<td class="font-bold">' + pr.nombre + '</td>' +
-                    '<td>' + pr.categoria + '</td>' +
-                    '<td>' + pr.presentacion + '</td>' +
+                    '<td class="font-bold">' + escapar(pr.nombre) + '</td>' +
+                    '<td>' + escapar(pr.categoria) + '</td>' +
+                    '<td>' + escapar(pr.presentacion) + '</td>' +
                     '<td class="font-bold">' + formatLempiras(pr.precio) + '</td>' +
                     '<td>' + badgeEstadoProducto(pr.estado) + '</td>' +
                     '<td class="font-extrabold">' + pr.existencia + '</td>' +
@@ -233,7 +165,7 @@
 
     function abrirDetalleProducto(productoId) {
         const pr = productosData.find(function (item) {
-            return item.id === productoId;
+            return String(item.id) === String(productoId);
         });
         if (!pr) return;
 
@@ -242,10 +174,10 @@
 
         detailBody.innerHTML =
             '<div class="flex items-center gap-3.5 p-3 rounded-2xl bg-cv-cream border border-cv-dark/10">' +
-                '<img src="' + pr.imagen_url + '" alt="' + pr.nombre + '" class="w-16 h-16 rounded-xl object-cover border border-cv-dark/10 shrink-0">' +
+                '<img src="' + escapar(imgProducto(pr)) + '" alt="' + escapar(pr.nombre) + '" class="w-16 h-16 rounded-xl object-cover border border-cv-dark/10 shrink-0">' +
                 '<div class="min-w-0">' +
                     '<div class="flex items-center gap-2">' + badgeEstadoProducto(pr.estado) + '</div>' +
-                    '<p class="text-xs text-cv-dark/70 mt-1">' + pr.categoria + ' &bull; ' + pr.presentacion + '</p>' +
+                    '<p class="text-xs text-cv-dark/70 mt-1">' + escapar(pr.categoria) + ' &bull; ' + escapar(pr.presentacion) + '</p>' +
                     '<p class="text-base font-extrabold text-cv-dark mt-0.5">' + formatLempiras(pr.precio) + '</p>' +
                 '</div>' +
             '</div>' +
@@ -266,6 +198,12 @@
             '</div>';
 
         detailFooter.innerHTML =
+            '<select id="estadoProducto" aria-label="Estado del producto" class="px-3 py-2.5 rounded-xl border border-cv-dark/20 text-xs font-semibold bg-white">' +
+                ['DISPONIBLE', 'AGOTADO', 'PROXIMAMENTE', 'OCULTO'].map(function (e) {
+                    return '<option value="' + e + '"' + (e === pr.estado ? ' selected' : '') + '>' + e + '</option>';
+                }).join('') +
+            '</select>' +
+            '<button type="button" onclick="guardarEstadoProducto(\'' + pr.id + '\')" class="px-4 py-2.5 rounded-xl border border-cv-dark/20 text-xs font-bold cursor-pointer">Guardar estado</button>' +
             '<button type="button" onclick="abrirModalMovimiento(\'' + pr.id + '\')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-cv-green hover:bg-cv-dark text-white text-xs font-bold transition cursor-pointer">Registrar movimiento</button>';
 
         openDetailPanel();
@@ -276,18 +214,36 @@
         renderProductos();
     });
 
+    async function guardarEstadoProducto(productoId) {
+        try {
+            await api('productos', { accion: 'estado', id: productoId, estado: document.getElementById('estadoProducto').value });
+            await cargarProductos();
+        } catch (e) {
+            showToast(e.message);
+            return;
+        }
+        renderProductos();
+        renderGraficas();
+        abrirDetalleProducto(productoId);
+        showToast('Estado actualizado');
+    }
+
     document.getElementById('btnNuevoProducto').addEventListener('click', function () {
         actionModalTitle.textContent = 'Nuevo producto';
         actionModalBody.innerHTML =
             '<form id="formNuevoProducto" class="space-y-3">' +
-                '<div><label class="block text-xs font-semibold mb-1">Nombre</label><input type="text" required placeholder="Ej. Remolacha Deshidratada" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                '<div><label for="npNombre" class="block text-xs font-semibold mb-1">Nombre</label><input id="npNombre" type="text" required maxlength="100" placeholder="Ej. Remolacha Deshidratada" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
                 '<div class="grid grid-cols-2 gap-2.5">' +
-                    '<div><label class="block text-xs font-semibold mb-1">Categoría</label><select class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"><option>Frutas</option><option>Verduras</option><option>Mix</option></select></div>' +
-                    '<div><label class="block text-xs font-semibold mb-1">Presentación</label><input type="text" required placeholder="Ej. Bolsa 70 g" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                    '<div><label for="npCategoria" class="block text-xs font-semibold mb-1">Categoría</label><select id="npCategoria" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"><option>Frutas</option><option>Verduras</option><option>Mix</option></select></div>' +
+                    '<div><label for="npPresentacion" class="block text-xs font-semibold mb-1">Presentación</label><input id="npPresentacion" type="text" required maxlength="50" placeholder="Ej. Bolsa 70 g" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
                 '</div>' +
                 '<div class="grid grid-cols-2 gap-2.5">' +
-                    '<div><label class="block text-xs font-semibold mb-1">Precio (L)</label><input type="number" step="0.01" required placeholder="85.00" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
-                    '<div><label class="block text-xs font-semibold mb-1">Existencia inicial</label><input type="number" required placeholder="25" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                    '<div><label for="npPrecio" class="block text-xs font-semibold mb-1">Precio (L)</label><input id="npPrecio" type="number" min="0" step="0.01" required placeholder="85.00" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                    '<div><label for="npCosto" class="block text-xs font-semibold mb-1">Costo por unidad (L)</label><input id="npCosto" type="number" min="0" step="0.01" placeholder="45.00" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-2.5">' +
+                    '<div><label for="npExistencia" class="block text-xs font-semibold mb-1">Existencia inicial</label><input id="npExistencia" type="number" min="0" step="1" placeholder="25" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                    '<div><label for="npImagen" class="block text-xs font-semibold mb-1">Imagen (enlace, opcional)</label><input id="npImagen" type="url" maxlength="500" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
                 '</div>' +
                 '<div class="pt-2 flex justify-end gap-2">' +
                     '<button type="button" onclick="closeActionModal()" class="px-3.5 py-2 rounded-xl border border-cv-dark/20 text-xs font-semibold cursor-pointer">Cancelar</button>' +
@@ -298,37 +254,27 @@
         actionModal.classList.remove('hidden');
         actionModal.classList.add('flex');
 
-        document.getElementById('formNuevoProducto').addEventListener('submit', function (e) {
+        document.getElementById('formNuevoProducto').addEventListener('submit', async function (e) {
             e.preventDefault();
-            const inputs = e.target.querySelectorAll('input, select');
-            const nombre = inputs[0].value.trim();
-            const categoria = inputs[1].value;
-            const presentacion = inputs[2].value.trim();
-            const precio = Number(inputs[3].value || 0);
-            const inicial = Number(inputs[4].value || 0);
-
-            const nuevo = {
-                id: 'PRD-0' + (productosData.length + 1),
-                imagen_url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=300&q=80',
-                nombre: nombre,
-                categoria: categoria,
-                presentacion: presentacion,
-                precio: precio,
-                estado: 'DISPONIBLE',
-                existencia: inicial,
-                desglose: {
-                    inicial: inicial,
-                    entradas: 0,
-                    vendidas: 0,
-                    muestras: 0,
-                    devoluciones: 0,
-                    ajustes: 0,
-                    existencia: inicial
-                }
-            };
-
-            productosData.push(nuevo);
+            const nombre = document.getElementById('npNombre').value.trim();
+            try {
+                await api('productos', {
+                    accion: 'crear',
+                    nombre: nombre,
+                    categoria: document.getElementById('npCategoria').value,
+                    presentacion: document.getElementById('npPresentacion').value.trim(),
+                    precio: document.getElementById('npPrecio').value,
+                    costo: document.getElementById('npCosto').value,
+                    existencia: document.getElementById('npExistencia').value,
+                    imagen_url: document.getElementById('npImagen').value.trim()
+                });
+                await cargarProductos();
+            } catch (err) {
+                showToast(err.message);
+                return;
+            }
             renderProductos();
+            renderGraficas();
             closeActionModal();
             showToast('Producto "' + nombre + '" agregado al catálogo');
         });
@@ -336,7 +282,7 @@
 
     function abrirModalMovimiento(productoId) {
         const pr = productosData.find(function (item) {
-            return item.id === productoId;
+            return String(item.id) === String(productoId);
         });
         if (!pr) return;
 
@@ -366,24 +312,22 @@
         actionModal.classList.remove('hidden');
         actionModal.classList.add('flex');
 
-        document.getElementById('formMovimiento').addEventListener('submit', function (e) {
+        document.getElementById('formMovimiento').addEventListener('submit', async function (e) {
             e.preventDefault();
-            const tipo = document.getElementById('tipoMov').value;
-            const cant = Number(document.getElementById('cantMov').value || 0);
-
-            if (tipo === 'entradas' || tipo === 'devoluciones') {
-                pr.desglose[tipo] += Math.abs(cant);
-                pr.existencia += Math.abs(cant);
-            } else if (tipo === 'vendidas' || tipo === 'muestras') {
-                pr.desglose[tipo] += Math.abs(cant);
-                pr.existencia -= Math.abs(cant);
-            } else if (tipo === 'ajustes') {
-                pr.desglose.ajustes += cant;
-                pr.existencia += cant;
+            try {
+                await api('productos', {
+                    accion: 'movimiento',
+                    id: pr.id,
+                    tipo: document.getElementById('tipoMov').value,
+                    cantidad: document.getElementById('cantMov').value
+                });
+                await cargarProductos();
+            } catch (err) {
+                showToast(err.message);
+                return;
             }
-
-            pr.desglose.existencia = pr.existencia;
             renderProductos();
+            renderGraficas();
             abrirDetalleProducto(pr.id);
             closeActionModal();
             showToast('Movimiento registrado en ' + pr.nombre);

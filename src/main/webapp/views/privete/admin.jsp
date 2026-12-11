@@ -199,20 +199,56 @@
 
         // Escapa texto para insertarlo como HTML (lo usan las gráficas y la lista de administradores)
         function escapar(texto) {
-            const div = document.createElement('div');
-            div.textContent = texto;
-            return div.innerHTML;
+            return String(texto == null ? '' : texto)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        // Inicialización: cada sección dibuja lo suyo
-        document.addEventListener('DOMContentLoaded', function () {
+        // Llamadas al servidor (servlets Sv*). GET si no hay datos; POST con los datos si los hay.
+        const RAIZ = '${pageContext.request.contextPath}';
+
+        async function api(ruta, datos) {
+            const opciones = { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } };
+            if (datos) {
+                opciones.method = 'POST';
+                opciones.headers['Content-Type'] = 'application/x-www-form-urlencoded;charset=UTF-8';
+                opciones.body = new URLSearchParams(datos).toString();
+            }
+            let res;
+            try {
+                res = await fetch(RAIZ + '/admin/' + ruta, opciones);
+            } catch (e) {
+                throw new Error('No hay conexión con el servidor.');
+            }
+            if (res.status === 401) {
+                location.href = RAIZ + '/login';
+                throw new Error('Tu sesión terminó. Inicia sesión de nuevo.');
+            }
+            let cuerpo = null;
+            try { cuerpo = await res.json(); } catch (e) { /* sin cuerpo */ }
+            if (!res.ok) {
+                throw new Error((cuerpo && cuerpo.error) || 'No se pudo completar la operación.');
+            }
+            return cuerpo;
+        }
+
+        // Inicialización: cada sección pide sus datos al servidor y luego se dibuja
+        async function iniciar() {
+            const cargas = await Promise.allSettled([
+                cargarPedidos(), cargarProductos(), cargarResumen(), cargarCuenta(), cargarAdmins()
+            ]);
+            const fallo = cargas.find(function (c) { return c.status === 'rejected'; });
+            if (fallo) {
+                showToast(fallo.reason && fallo.reason.message ? fallo.reason.message : 'No se pudieron cargar los datos.');
+            }
             renderPedidos();
             renderProductos();
             renderResumen();
             renderCuenta();
             renderAdmins();
             renderGraficas();
-        });
+        }
+        document.addEventListener('DOMContentLoaded', iniciar);
     </script>
 
     <%@include file="componets/chatbot-admin.jsp" %>

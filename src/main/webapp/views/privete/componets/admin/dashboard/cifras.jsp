@@ -1,13 +1,11 @@
 <%-- DASHBOARD > CIFRAS: ingreso, costo, margen, gastos y resultado en tarjetas. Su script dibuja las tarjetas con resumenData.
      El script va ANTES del HTML a propósito: así la sección conserva su espaciado (el último elemento visible sigue siendo el último hijo). --%>
 <script>
-    let resumenData = {
-        ingreso_neto: 1020,
-        costo_vendido: 580,
-        margen_bruto: 440,
-        gastos: 165,
-        resultado: 275
-    };
+    let resumenData = { ingreso_neto: 0, costo_vendido: 0, margen_bruto: 0, gastos: 0, resultado: 0 };
+
+    async function cargarResumen() {
+        resumenData = await api('dashboard');
+    }
 
     function renderResumen() {
         const tarjetas = [

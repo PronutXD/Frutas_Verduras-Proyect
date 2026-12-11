@@ -55,7 +55,7 @@ function esPaginaGuardable(ruta) {
 // Rutas que jamás se guardan ni se sirven de copia: sesión, administración y servlets.
 const SOLO_RED = [
     'views/privete/', 'views/private/',
-    'resources/', 'api/',
+    'resources/', 'api/', 'admin/',
     'login', 'logout', 'salir', 'registro', 'carrito', 'pedido', 'resena', 'comprobante', 'chatbot'
 ];
 
