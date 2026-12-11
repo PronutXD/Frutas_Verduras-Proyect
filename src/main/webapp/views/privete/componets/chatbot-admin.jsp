@@ -1,19 +1,15 @@
-
-<%-- Asistente de negocio (SOLO administración). Se incluye dentro de views/private/admin:
-     <%@ include file="/views/assets/components/private/chatbot-admin.jsp" %>
-     En administración con barra inferior en celular, define :root { --chat-bottom: 4.5rem; } --%>
+<%-- Asistente de negocio (solo administraciÃ³n). Se incluye al final de views/privete/admin.jsp con:
+     <%@ include file="componets/chatbot-admin.jsp" %>
+     La burbuja sube en celular (bottom-[4.5rem]) para no tapar la barra inferior; en escritorio va a 1rem. --%>
 <style>
     #cbAdmin [hidden], #cbAdminPanel[hidden] { display: none !important; }
     @keyframes cbaPunto { 0%, 80%, 100% { opacity: .25 } 40% { opacity: 1 } }
-    /* Celular: la burbuja queda por encima de la barra inferior (4.5rem) y es solo un icono; en escritorio vuelve a 1rem con texto. */
-    #cbAdmin { --chat-bottom: 4.5rem; }
-    @media (min-width: 768px) { #cbAdmin { --chat-bottom: 1rem; } }
     .cba-punto { animation: cbaPunto 1.2s infinite; }
     .cba-punto:nth-child(2) { animation-delay: .2s; } .cba-punto:nth-child(3) { animation-delay: .4s; }
 </style>
 <div id="cbAdmin">
-    <button type="button" id="cbAdminAbrir" aria-label="Abrir asistente de negocio" style="bottom: var(--chat-bottom, 1rem)"
-            class="fixed right-4 z-50 w-12 h-12 md:w-auto md:h-14 md:pl-4 md:pr-5 justify-center rounded-full bg-cv-dark hover:bg-cv-green text-white shadow-lg flex items-center gap-2 cursor-pointer">
+    <button type="button" id="cbAdminAbrir" aria-label="Abrir asistente de negocio"
+            class="fixed right-4 bottom-[4.5rem] md:bottom-4 z-50 w-12 h-12 md:w-auto md:h-14 md:pl-4 md:pr-5 justify-center rounded-full bg-cv-dark hover:bg-cv-green text-white shadow-lg flex items-center gap-2 cursor-pointer">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7A51D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
         <span class="hidden md:inline text-sm font-bold">Preguntar</span>
     </button>
@@ -34,7 +30,7 @@
         <div id="cbAdminChips" class="px-4 py-2 grid grid-cols-2 gap-2 shrink-0 border-t border-cv-dark/10 bg-white"></div>
 
         <form id="cbAdminForm" class="p-3 border-t border-cv-dark/10 bg-white flex gap-2 shrink-0">
-            <input id="cbAdminTexto" type="text" maxlength="300" autocomplete="off" placeholder="Ej: ¿cuántas ventas hubo hoy?" aria-label="Tu consulta"
+            <input id="cbAdminTexto" type="text" maxlength="300" autocomplete="off" placeholder="Ej: Â¿cuÃ¡ntas ventas hubo hoy?" aria-label="Tu consulta"
                    class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-cv-dark/20 text-base">
             <button type="submit" class="min-h-12 px-4 rounded-xl bg-cv-orange hover:brightness-95 text-cv-dark text-sm font-bold cursor-pointer">Consultar</button>
         </form>
@@ -43,18 +39,18 @@
 
 <script>
 (function () {
-    // CONSULTAS DE EJEMPLO con datos ficticios. En el servidor, cada "intención" ejecuta una consulta
+    // CONSULTAS DE EJEMPLO con datos ficticios. En el servidor, cada "intenciÃ³n" ejecuta una consulta
     // SQL fija (sobre las vistas) y devuelve este mismo formato: { texto, cifra, detalle, progreso }.
     const L = function (n) { return 'L ' + n.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     const consultas = [
         { chip: 'Ventas de hoy', k: ['hoy', 'ventas de hoy', 'vendi'],
           datos: function () { return { texto: 'Hoy llevas 6 pedidos entregados.', cifra: L(1240), detalle: '2 pedidos pendientes por L 480.00' }; } },
-        { chip: 'Pérdida del mes', k: ['perdida', 'merma', 'desperdicio', 'mercancia'],
+        { chip: 'PÃ©rdida del mes', k: ['perdida', 'merma', 'desperdicio', 'mercancia'],
           datos: function () { return { texto: 'Este mes se registraron mermas por:', cifra: L(310), detalle: '12 unidades ? 3.1% del inventario del mes' }; } },
         { chip: 'Recuperar inventario', k: ['falta', 'cubrir', 'recuperar', 'inventario', 'invers'],
-          datos: function () { return { texto: 'El inventario costó L 8,500.00 y llevas L 5,120.00 vendidos.', cifra: L(3380), detalle: 'Faltan ~ 28 ventas al promedio de L 120 por pedido', progreso: 60 }; } },
-        { chip: 'Más vendido', k: ['mas vendido', 'popular', 'top'],
-          datos: function () { return { texto: 'El producto más vendido del mes es Mix tropical.', cifra: '42 uds', detalle: 'Generó L 3,360.00 en ventas' }; } },
+          datos: function () { return { texto: 'El inventario costÃ³ L 8,500.00 y llevas L 5,120.00 vendidos.', cifra: L(3380), detalle: 'Faltan ~ 28 ventas al promedio de L 120 por pedido', progreso: 60 }; } },
+        { chip: 'MÃ¡s vendido', k: ['mas vendido', 'popular', 'top'],
+          datos: function () { return { texto: 'El producto mÃ¡s vendido del mes es Mix tropical.', cifra: '42 uds', detalle: 'GenerÃ³ L 3,360.00 en ventas' }; } },
         { chip: 'Ganancia del mes', k: ['ganancia', 'utilidad', 'beneficio'],
           datos: function () { return { texto: 'Ganancia del mes (ventas ? costos ? gastos):', cifra: L(2150), detalle: 'Ventas L 7,900 ? Costos L 4,300 ? Gastos L 1,450' }; } },
         { chip: 'Stock bajo', k: ['stock', 'agot', 'queda'],
@@ -91,13 +87,13 @@
         const pensando = el('div', 'inline-flex gap-1 py-1');
         pensando.innerHTML = '<i class="cba-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cba-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cba-punto w-2 h-2 rounded-full bg-cv-dark"></i>';
         const f = fila('bot', pensando);
-        // AQUÍ: fetch(contexto + '/api/chat/admin?q=' + encodeURIComponent(q)) -> { texto, cifra, detalle, progreso }
+        // AQUÃ: fetch(contexto + '/api/chat/admin?q=' + encodeURIComponent(q)) -> { texto, cifra, detalle, progreso }
         const n = norm(q);
         const c = consultas.find(function (x) { return x.k.some(function (k) { return n.indexOf(k) !== -1; }); });
         setTimeout(function () {
             f.remove();
             if (c) fila('bot', tarjeta(c.datos()));
-            else fila('bot', el('div', '', 'No entendí esa consulta. Prueba con ventas, pérdidas, ganancias, stock o recuperación del inventario.'));
+            else fila('bot', el('div', '', 'No entendÃ­ esa consulta. Prueba con ventas, pÃ©rdidas, ganancias, stock o recuperaciÃ³n del inventario.'));
         }, 700);
     }
     function abrirPanel(v) {
@@ -113,7 +109,7 @@
         b.addEventListener('click', function () { consultar(c.k[0]); });
         chips.appendChild(b);
     });
-    fila('bot', el('div', '', 'Hola, pregúntame por tus ventas, gastos, mermas o inventario. Por ejemplo: "¿cuánto falta para cubrir el inventario?"'));
+    fila('bot', el('div', '', 'Hola, pregÃºntame por tus ventas, gastos, mermas o inventario. Por ejemplo: "Â¿cuÃ¡nto falta para cubrir el inventario?"'));
 
     abrir.addEventListener('click', function () { abrirPanel(true); });
     document.getElementById('cbAdminCerrar').addEventListener('click', function () { abrirPanel(false); });
