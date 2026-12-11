@@ -1,6 +1,6 @@
-<%-- SIDEBAR DEL ADMIN (menú lateral de escritorio): Dashboard, Pedidos, Productos, Administradores y Mi cuenta.
+<%-- SIDEBAR DEL ADMIN, fija en pantalla (sticky): solo se desplaza el contenido. Menú lateral de escritorio: Dashboard, Pedidos, Productos, Administradores y Mi cuenta.
      Cada botón lleva data-nav="..." y el script de admin.jsp cambia la sección. --%>
-<aside class="hidden md:flex md:w-64 md:shrink-0 flex-col justify-between bg-white border-r border-cv-dark/10 p-4">
+<aside class="hidden md:flex md:w-64 md:shrink-0 md:sticky md:top-[65px] md:h-[calc(100vh-65px)] md:self-start md:overflow-y-auto flex-col justify-between bg-white border-r border-cv-dark/10 p-4">
     <nav aria-label="Secciones de administración" class="space-y-1.5">
         <button
             type="button"
