@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Map;
 
-/** POST /pedido  con lugar y telefono. Responde 201, 401, 400 o 409. */
+/** POST /pedido  con lugar y telefono. Responde 201 (con el número de pedido), 401, 400 o 409. */
 @WebServlet("/pedido")
 public class PedidoServlet extends HttpServlet {
 
@@ -33,8 +33,9 @@ public class PedidoServlet extends HttpServlet {
             res.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return;
         }
+        int pedidoId;
         try {
-            dao.crear(u.getId(), lugar, telefono, carrito);
+            pedidoId = dao.crear(u.getId(), lugar, telefono, carrito);
         } catch (PedidoDAO.ProductoNoDisponibleException e) {
             res.setStatus(HttpServletResponse.SC_CONFLICT);
             return;
@@ -43,5 +44,7 @@ public class PedidoServlet extends HttpServlet {
         }
         carrito.clear();
         res.setStatus(HttpServletResponse.SC_CREATED);
+        res.setContentType("text/plain");
+        res.getWriter().print(pedidoId);
     }
 }
