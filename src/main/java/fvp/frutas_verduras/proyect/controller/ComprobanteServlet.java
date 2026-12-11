@@ -17,7 +17,7 @@ import java.sql.SQLException;
 public class ComprobanteServlet extends HttpServlet {
 
     private static final String LOGO = "/views/assets/img/Krocia-marca/01-logo-web/krocia-cabecera-80px.png";
-    private static final String MASCOTA = "/views/assets/img/Krocia-logo-con-mascota/krocia-cabecera-mascota-160px.png";
+    private static final String MASCOTA = "/views/assets/img/Krocia-logo-con-mascota/krocia-mascota.png";
     private final ComprobanteDAO dao = new ComprobanteDAO();
 
     @Override

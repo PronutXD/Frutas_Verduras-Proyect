@@ -29,7 +29,9 @@ public class AuthServlet extends HttpServlet {
 
         if (accion.equals("salir")) {
             HttpSession s = req.getSession(false);
-            if (s != null) s.invalidate();
+            if (s != null) {
+                s.invalidate();
+            }
             res.sendRedirect(req.getContextPath() + "/catalogo");
             return;
         }
@@ -62,12 +64,23 @@ public class AuthServlet extends HttpServlet {
                 fallar(req, res, "login", "Correo o contraseña incorrectos.");
                 return;
             }
-            req.getSession();
+
+            HttpSession session = req.getSession();
             req.changeSessionId();
-            req.getSession().setAttribute("usuario", u);
-            // Solo se vuelve a paginas propias conocidas
+            session.setAttribute("usuario", u);
+
+            String rol = u.getRol() == null ? "" : u.getRol().trim();
+
+            if ("ADMIN".equalsIgnoreCase(rol)) {
+                res.sendRedirect(req.getContextPath() + "/views/privete/admin.jsp");
+                return;
+            }
+
+            // Solo se vuelve a paginas propias conocidas (como estaba antes para cliente)
             String volver = Web.texto(req, "volver");
-            if (!volver.matches("/(carrito|catalogo|producto\\?id=[0-9]+)")) volver = "/catalogo";
+            if (!volver.matches("/(carrito|catalogo|producto\\?id=[0-9]+)")) {
+                volver = "/catalogo";
+            }
             res.sendRedirect(req.getContextPath() + volver);
 
         } catch (SQLException e) {
