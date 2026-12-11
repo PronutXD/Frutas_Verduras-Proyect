@@ -181,6 +181,8 @@
                     '<p class="text-base font-extrabold text-cv-dark mt-0.5">' + formatLempiras(pr.precio) + '</p>' +
                 '</div>' +
             '</div>' +
+            vistasProducto(pr) +
+            (pr.descripcion ? '<p class="text-xs text-cv-dark/75 leading-relaxed">' + escapar(pr.descripcion) + '</p>' : '') +
             '<div class="space-y-2">' +
                 '<p class="text-xs font-bold uppercase tracking-wider text-cv-dark/65">Desglose de inventario</p>' +
                 '<div class="grid grid-cols-2 gap-2.5 text-xs">' +
@@ -198,13 +200,8 @@
             '</div>';
 
         detailFooter.innerHTML =
-            '<select id="estadoProducto" aria-label="Estado del producto" class="px-3 py-2.5 rounded-xl border border-cv-dark/20 text-xs font-semibold bg-white">' +
-                ['DISPONIBLE', 'AGOTADO', 'PROXIMAMENTE', 'OCULTO'].map(function (e) {
-                    return '<option value="' + e + '"' + (e === pr.estado ? ' selected' : '') + '>' + e + '</option>';
-                }).join('') +
-            '</select>' +
-            '<button type="button" onclick="guardarEstadoProducto(\'' + pr.id + '\')" class="px-4 py-2.5 rounded-xl border border-cv-dark/20 text-xs font-bold cursor-pointer">Guardar estado</button>' +
-            '<button type="button" onclick="abrirModalMovimiento(\'' + pr.id + '\')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-cv-green hover:bg-cv-dark text-white text-xs font-bold transition cursor-pointer">Registrar movimiento</button>';
+            '<button type="button" onclick="abrirFormularioProducto(\'' + pr.id + '\')" class="px-4 py-2.5 rounded-xl border border-cv-dark/20 text-xs font-bold cursor-pointer">Editar producto</button>' +
+            '<button type="button" onclick="abrirModalMovimiento(\'' + pr.id + '\')" class="px-4 py-2.5 rounded-xl bg-cv-green hover:bg-cv-dark text-white text-xs font-bold transition cursor-pointer">Registrar movimiento</button>';
 
         openDetailPanel();
     }
@@ -214,37 +211,56 @@
         renderProductos();
     });
 
-    async function guardarEstadoProducto(productoId) {
-        try {
-            await api('productos', { accion: 'estado', id: productoId, estado: document.getElementById('estadoProducto').value });
-            await cargarProductos();
-        } catch (e) {
-            showToast(e.message);
-            return;
-        }
-        renderProductos();
-        renderGraficas();
-        abrirDetalleProducto(productoId);
-        showToast('Estado actualizado');
+    // Las 4 vistas que muestra la ficha del producto, en este orden
+    const VISTAS_PRODUCTO = ['Frontal', 'Trasera', 'En perspectiva', 'En uso'];
+
+    function vistasProducto(pr) {
+        const hay = (pr.imagenes || []).some(function (u) { return u; });
+        if (!hay) return '';
+        return '<div class="grid grid-cols-4 gap-2">' + VISTAS_PRODUCTO.map(function (nombre, i) {
+            const url = pr.imagenes[i];
+            return '<figure class="text-center">' +
+                (url
+                    ? '<img src="' + escapar(url) + '" alt="' + escapar(pr.nombre) + ' - ' + nombre.toLowerCase() + '" class="w-full aspect-square rounded-lg object-cover border border-cv-dark/10 bg-cv-cream">'
+                    : '<div class="w-full aspect-square rounded-lg border border-dashed border-cv-dark/25 bg-white"></div>') +
+                '<figcaption class="mt-1 text-[10px] text-cv-dark/65 leading-tight">' + nombre + '</figcaption></figure>';
+        }).join('') + '</div>';
     }
 
-    document.getElementById('btnNuevoProducto').addEventListener('click', function () {
-        actionModalTitle.textContent = 'Nuevo producto';
+    // Formulario de "Nuevo producto" (pr = null) y de "Editar producto" (pr = el producto)
+    function abrirFormularioProducto(productoId) {
+        const pr = productoId == null ? null : productosData.find(function (item) { return String(item.id) === String(productoId); });
+        if (productoId != null && !pr) return;
+        const v = function (valor) { return escapar(valor == null ? '' : valor); };
+        const categorias = ['Frutas', 'Verduras', 'Mix'].map(function (c) {
+            return '<option' + (pr && pr.categoria === c ? ' selected' : '') + '>' + c + '</option>';
+        }).join('');
+        const estados = ['DISPONIBLE', 'AGOTADO', 'PROXIMAMENTE', 'OCULTO'].map(function (e) {
+            return '<option value="' + e + '"' + (pr && pr.estado === e ? ' selected' : '') + '>' + e + '</option>';
+        }).join('');
+        const imagenes = VISTAS_PRODUCTO.map(function (nombre, i) {
+            return '<div><label for="fpImagen' + (i + 1) + '" class="block text-xs font-semibold mb-1">Imagen ' + nombre.toLowerCase() + '</label>' +
+                '<input id="fpImagen' + (i + 1) + '" type="url" maxlength="500" placeholder="https://..." value="' + v(pr && pr.imagenes[i]) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>';
+        }).join('');
+
+        actionModalTitle.textContent = pr ? 'Editar producto' : 'Nuevo producto';
         actionModalBody.innerHTML =
-            '<form id="formNuevoProducto" class="space-y-3">' +
-                '<div><label for="npNombre" class="block text-xs font-semibold mb-1">Nombre</label><input id="npNombre" type="text" required maxlength="100" placeholder="Ej. Remolacha Deshidratada" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+            '<form id="formProducto" class="space-y-3">' +
+                '<div><label for="fpNombre" class="block text-xs font-semibold mb-1">Nombre</label><input id="fpNombre" type="text" required maxlength="100" placeholder="Ej. Remolacha Deshidratada" value="' + v(pr && pr.nombre) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
                 '<div class="grid grid-cols-2 gap-2.5">' +
-                    '<div><label for="npCategoria" class="block text-xs font-semibold mb-1">Categoría</label><select id="npCategoria" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"><option>Frutas</option><option>Verduras</option><option>Mix</option></select></div>' +
-                    '<div><label for="npPresentacion" class="block text-xs font-semibold mb-1">Presentación</label><input id="npPresentacion" type="text" required maxlength="50" placeholder="Ej. Bolsa 70 g" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                    '<div><label for="fpCategoria" class="block text-xs font-semibold mb-1">Categoría</label><select id="fpCategoria" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + categorias + '</select></div>' +
+                    '<div><label for="fpPresentacion" class="block text-xs font-semibold mb-1">Presentación</label><input id="fpPresentacion" type="text" required maxlength="50" placeholder="Ej. Bolsa 70 g" value="' + v(pr && pr.presentacion) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
                 '</div>' +
                 '<div class="grid grid-cols-2 gap-2.5">' +
-                    '<div><label for="npPrecio" class="block text-xs font-semibold mb-1">Precio (L)</label><input id="npPrecio" type="number" min="0" step="0.01" required placeholder="85.00" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
-                    '<div><label for="npCosto" class="block text-xs font-semibold mb-1">Costo por unidad (L)</label><input id="npCosto" type="number" min="0" step="0.01" placeholder="45.00" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                    '<div><label for="fpPrecio" class="block text-xs font-semibold mb-1">Precio (L)</label><input id="fpPrecio" type="number" min="0" step="0.01" required placeholder="85.00" value="' + v(pr && pr.precio) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                    '<div><label for="fpCosto" class="block text-xs font-semibold mb-1">Costo por unidad (L)</label><input id="fpCosto" type="number" min="0" step="0.01" placeholder="45.00" value="' + v(pr && pr.costo) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
                 '</div>' +
-                '<div class="grid grid-cols-2 gap-2.5">' +
-                    '<div><label for="npExistencia" class="block text-xs font-semibold mb-1">Existencia inicial</label><input id="npExistencia" type="number" min="0" step="1" placeholder="25" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
-                    '<div><label for="npImagen" class="block text-xs font-semibold mb-1">Imagen (enlace, opcional)</label><input id="npImagen" type="url" maxlength="500" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
-                '</div>' +
+                '<div><label for="fpDescripcion" class="block text-xs font-semibold mb-1">Descripción</label><textarea id="fpDescripcion" rows="2" maxlength="255" placeholder="Texto corto que ve el cliente" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.descripcion) + '</textarea></div>' +
+                '<div><label for="fpIngredientes" class="block text-xs font-semibold mb-1">Ingredientes</label><input id="fpIngredientes" type="text" maxlength="255" placeholder="Ej. Mango 100 %" value="' + v(pr && pr.ingredientes) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                (pr
+                    ? '<div><label for="fpEstado" class="block text-xs font-semibold mb-1">Estado</label><select id="fpEstado" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + estados + '</select></div>'
+                    : '<div><label for="fpExistencia" class="block text-xs font-semibold mb-1">Existencia inicial</label><input id="fpExistencia" type="number" min="0" step="1" placeholder="25" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>') +
+                '<fieldset class="space-y-2.5 pt-1"><legend class="text-xs font-bold uppercase tracking-wider text-cv-dark/65 mb-1">Imágenes (enlaces, opcionales)</legend>' + imagenes + '</fieldset>' +
                 '<div class="pt-2 flex justify-end gap-2">' +
                     '<button type="button" onclick="closeActionModal()" class="px-3.5 py-2 rounded-xl border border-cv-dark/20 text-xs font-semibold cursor-pointer">Cancelar</button>' +
                     '<button type="submit" class="px-4 py-2 rounded-xl bg-cv-green hover:bg-cv-dark text-white text-xs font-bold cursor-pointer">Guardar</button>' +
@@ -254,20 +270,31 @@
         actionModal.classList.remove('hidden');
         actionModal.classList.add('flex');
 
-        document.getElementById('formNuevoProducto').addEventListener('submit', async function (e) {
+        document.getElementById('formProducto').addEventListener('submit', async function (e) {
             e.preventDefault();
-            const nombre = document.getElementById('npNombre').value.trim();
+            const campo = function (id) { return document.getElementById(id).value.trim(); };
+            const datos = {
+                accion: pr ? 'editar' : 'crear',
+                nombre: campo('fpNombre'),
+                categoria: campo('fpCategoria'),
+                presentacion: campo('fpPresentacion'),
+                precio: campo('fpPrecio'),
+                costo: campo('fpCosto'),
+                descripcion: campo('fpDescripcion'),
+                ingredientes: campo('fpIngredientes'),
+                imagen1: campo('fpImagen1'),
+                imagen2: campo('fpImagen2'),
+                imagen3: campo('fpImagen3'),
+                imagen4: campo('fpImagen4')
+            };
+            if (pr) {
+                datos.id = pr.id;
+                datos.estado = campo('fpEstado');
+            } else {
+                datos.existencia = campo('fpExistencia');
+            }
             try {
-                await api('productos', {
-                    accion: 'crear',
-                    nombre: nombre,
-                    categoria: document.getElementById('npCategoria').value,
-                    presentacion: document.getElementById('npPresentacion').value.trim(),
-                    precio: document.getElementById('npPrecio').value,
-                    costo: document.getElementById('npCosto').value,
-                    existencia: document.getElementById('npExistencia').value,
-                    imagen_url: document.getElementById('npImagen').value.trim()
-                });
+                await api('productos', datos);
                 await cargarProductos();
             } catch (err) {
                 showToast(err.message);
@@ -276,8 +303,15 @@
             renderProductos();
             renderGraficas();
             closeActionModal();
-            showToast('Producto "' + nombre + '" agregado al catálogo');
+            if (pr) {
+                abrirDetalleProducto(pr.id);
+            }
+            showToast(pr ? 'Producto "' + datos.nombre + '" actualizado' : 'Producto "' + datos.nombre + '" agregado al catálogo');
         });
+    }
+
+    document.getElementById('btnNuevoProducto').addEventListener('click', function () {
+        abrirFormularioProducto(null);
     });
 
     function abrirModalMovimiento(productoId) {

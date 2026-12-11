@@ -204,6 +204,33 @@
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
+        // Botón "ojo" para ver u ocultar lo que se escribe en un campo de contraseña
+        function activarVerClave(id) {
+            const campo = document.getElementById(id);
+            if (!campo) return;
+            const ojo = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.04 12.32a1 1 0 0 1 0-.64C3.42 7.51 7.36 4.5 12 4.5c4.64 0 8.57 3.01 9.96 7.18.07.21.07.43 0 .64C20.58 16.49 16.64 19.5 12 19.5c-4.64 0-8.57-3.01-9.96-7.18Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>';
+            const ojoTachado = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.22A10.48 10.48 0 0 0 1.93 12c1.29 4.34 5.31 7.5 10.07 7.5 1.99 0 3.84-.55 5.42-1.51M6.23 6.23A10.45 10.45 0 0 1 12 4.5c4.76 0 8.77 3.16 10.07 7.5a10.52 10.52 0 0 1-4.29 5.77M6.23 6.23 3 3m3.23 3.23 3.65 3.65m7.89 7.89L21 21m-3.23-3.23-3.65-3.65m0 0a3 3 0 1 0-4.24-4.24m4.24 4.24L9.88 9.88"/></svg>';
+            const envoltorio = document.createElement('div');
+            envoltorio.className = 'relative';
+            campo.parentNode.insertBefore(envoltorio, campo);
+            envoltorio.appendChild(campo);
+            campo.classList.add('pr-12');
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'absolute right-0 top-0 h-full w-12 flex items-center justify-center text-cv-dark/60 hover:text-cv-dark cursor-pointer';
+            boton.setAttribute('aria-label', 'Mostrar contraseña');
+            boton.setAttribute('aria-pressed', 'false');
+            boton.innerHTML = ojo;
+            boton.addEventListener('click', function () {
+                const visible = campo.type === 'password';
+                campo.type = visible ? 'text' : 'password';
+                boton.setAttribute('aria-pressed', String(visible));
+                boton.setAttribute('aria-label', visible ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                boton.innerHTML = visible ? ojoTachado : ojo;
+            });
+            envoltorio.appendChild(boton);
+        }
+
         // Llamadas al servidor (servlets Sv*). GET si no hay datos; POST con los datos si los hay.
         const RAIZ = '${pageContext.request.contextPath}';
 
@@ -234,6 +261,7 @@
 
         // Inicialización: cada sección pide sus datos al servidor y luego se dibuja
         async function iniciar() {
+            ['passActual', 'passNueva', 'admPass'].forEach(activarVerClave);
             const cargas = await Promise.allSettled([
                 cargarPedidos(), cargarProductos(), cargarResumen(), cargarCuenta(), cargarAdmins()
             ]);

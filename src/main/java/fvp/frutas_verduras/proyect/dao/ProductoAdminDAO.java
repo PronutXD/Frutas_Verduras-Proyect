@@ -8,6 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +17,10 @@ import java.util.Map;
 public class ProductoAdminDAO extends BaseDAO {
 
     private static final SecureRandom AZAR = new SecureRandom();
+
+    /** Cantidad de vistas por producto: 1 frontal, 2 trasera, 3 en perspectiva, 4 en uso. */
+    public static final int VISTAS = 4;
+    private static final String[] NOMBRE_VISTA = {"frontal", "trasera", "en perspectiva", "en uso"};
 
     /** Tipo de movimiento de la pantalla -> [tipo en la base, signo]. */
     private static final Map<String, Object[]> MOVIMIENTOS = Map.of(
@@ -26,7 +32,7 @@ public class ProductoAdminDAO extends BaseDAO {
 
     public List<ProductoAdmin> listar() throws SQLException {
         String sql = "SELECT p.id, p.nombre, c.nombre AS categoria, p.presentacion, p.precio, p.costo_unitario, p.estado, "
-                + "COALESCE(i.url, '') AS imagen_url, "
+                + "COALESCE(p.descripcion, '') AS descripcion, COALESCE(p.ingredientes, '') AS ingredientes, "
                 + "COALESCE(SUM(m.cantidad) FILTER (WHERE m.tipo = 'INICIAL'), 0) AS inicial, "
                 + "COALESCE(SUM(m.cantidad) FILTER (WHERE m.tipo = 'ENTRADA'), 0) AS entradas, "
                 + "COALESCE(-SUM(m.cantidad) FILTER (WHERE m.tipo = 'VENTA'), 0) AS vendidas, "
@@ -34,20 +40,35 @@ public class ProductoAdminDAO extends BaseDAO {
                 + "COALESCE(SUM(m.cantidad) FILTER (WHERE m.tipo = 'DEVOLUCION'), 0) AS devoluciones, "
                 + "COALESCE(SUM(m.cantidad) FILTER (WHERE m.tipo = 'AJUSTE'), 0) AS ajustes "
                 + "FROM producto p JOIN categoria c ON c.id = p.categoria_id "
-                + "LEFT JOIN producto_imagen i ON i.producto_id = p.id AND i.orden = 1 "
                 + "LEFT JOIN movimiento_inventario m ON m.producto_id = p.id "
-                + "GROUP BY p.id, c.nombre, i.url ORDER BY p.nombre";
-        try (Connection cn = abrir(); PreparedStatement ps = cn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-            List<ProductoAdmin> lista = new ArrayList<>();
-            while (rs.next()) {
-                lista.add(new ProductoAdmin(rs.getInt("id"), rs.getString("nombre"), rs.getString("categoria"),
-                        rs.getString("presentacion"), rs.getBigDecimal("precio"), rs.getBigDecimal("costo_unitario"),
-                        rs.getString("estado"), rs.getString("imagen_url"),
-                        rs.getInt("inicial"), rs.getInt("entradas"), rs.getInt("vendidas"),
-                        rs.getInt("muestras"), rs.getInt("devoluciones"), rs.getInt("ajustes")));
+                + "GROUP BY p.id, c.nombre ORDER BY p.nombre";
+        String imagenes = "SELECT producto_id, orden, url FROM producto_imagen WHERE orden BETWEEN 1 AND " + VISTAS;
+        try (Connection cn = abrir()) {
+            Map<Integer, String[]> vistas = new HashMap<>();
+            try (PreparedStatement ps = cn.prepareStatement(imagenes); ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    vistas.computeIfAbsent(rs.getInt("producto_id"), k -> vacias())[rs.getInt("orden") - 1] = rs.getString("url");
+                }
             }
-            return lista;
+            try (PreparedStatement ps = cn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+                List<ProductoAdmin> lista = new ArrayList<>();
+                while (rs.next()) {
+                    String[] v = vistas.getOrDefault(rs.getInt("id"), vacias());
+                    lista.add(new ProductoAdmin(rs.getInt("id"), rs.getString("nombre"), rs.getString("categoria"),
+                            rs.getString("presentacion"), rs.getBigDecimal("precio"), rs.getBigDecimal("costo_unitario"),
+                            rs.getString("estado"), rs.getString("descripcion"), rs.getString("ingredientes"),
+                            Arrays.asList(v), rs.getInt("inicial"), rs.getInt("entradas"), rs.getInt("vendidas"),
+                            rs.getInt("muestras"), rs.getInt("devoluciones"), rs.getInt("ajustes")));
+                }
+                return lista;
+            }
         }
+    }
+
+    private static String[] vacias() {
+        String[] v = new String[VISTAS];
+        Arrays.fill(v, "");
+        return v;
     }
 
     /**
@@ -55,7 +76,7 @@ public class ProductoAdminDAO extends BaseDAO {
      * Devuelve el id nuevo, o -1 si la categoría no existe.
      */
     public int crear(String nombre, String categoria, String presentacion, BigDecimal precio, BigDecimal costo,
-                     String imagenUrl, int existenciaInicial) throws SQLException {
+                     String descripcion, String ingredientes, List<String> imagenes, int existenciaInicial) throws SQLException {
         try (Connection cn = abrir()) {
             cn.setAutoCommit(false);
             try {
@@ -83,33 +104,27 @@ public class ProductoAdminDAO extends BaseDAO {
 
                 int id;
                 String insertar = conCodigo
-                        ? "INSERT INTO producto (categoria_id, nombre, presentacion, precio, costo_unitario, codigo) "
-                          + "VALUES (?, ?, ?, ?, ?, ?) RETURNING id"
-                        : "INSERT INTO producto (categoria_id, nombre, presentacion, precio, costo_unitario) "
-                          + "VALUES (?, ?, ?, ?, ?) RETURNING id";
+                        ? "INSERT INTO producto (categoria_id, nombre, presentacion, precio, costo_unitario, descripcion, ingredientes, codigo) "
+                          + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id"
+                        : "INSERT INTO producto (categoria_id, nombre, presentacion, precio, costo_unitario, descripcion, ingredientes) "
+                          + "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
                 try (PreparedStatement ps = cn.prepareStatement(insertar)) {
                     ps.setInt(1, categoriaId);
                     ps.setString(2, nombre);
                     ps.setString(3, presentacion);
                     ps.setBigDecimal(4, precio);
                     ps.setBigDecimal(5, costo);
+                    ps.setString(6, vacioANulo(descripcion));
+                    ps.setString(7, vacioANulo(ingredientes));
                     if (conCodigo) {
-                        ps.setString(6, codigoNuevo());
+                        ps.setString(8, codigoNuevo());
                     }
                     try (ResultSet rs = ps.executeQuery()) {
                         rs.next();
                         id = rs.getInt(1);
                     }
                 }
-                if (imagenUrl != null && !imagenUrl.isEmpty()) {
-                    try (PreparedStatement ps = cn.prepareStatement(
-                            "INSERT INTO producto_imagen (producto_id, url, texto_alternativo, orden) VALUES (?, ?, ?, 1)")) {
-                        ps.setInt(1, id);
-                        ps.setString(2, imagenUrl);
-                        ps.setString(3, nombre);
-                        ps.executeUpdate();
-                    }
-                }
+                guardarImagenes(cn, id, nombre, imagenes);
                 if (existenciaInicial > 0) {
                     try (PreparedStatement ps = cn.prepareStatement(
                             "INSERT INTO movimiento_inventario (producto_id, tipo, cantidad) VALUES (?, 'INICIAL', ?)")) {
@@ -125,6 +140,80 @@ public class ProductoAdminDAO extends BaseDAO {
                 throw e;
             }
         }
+    }
+
+    /**
+     * Cambia los datos de un producto y sus 4 imágenes. Devuelve 0 si salió bien, 1 si el producto
+     * no existe y 2 si la categoría no existe.
+     */
+    public int actualizar(int id, String nombre, String categoria, String presentacion, BigDecimal precio, BigDecimal costo,
+                          String descripcion, String ingredientes, String estado, List<String> imagenes) throws SQLException {
+        try (Connection cn = abrir()) {
+            cn.setAutoCommit(false);
+            try {
+                Integer categoriaId = null;
+                try (PreparedStatement ps = cn.prepareStatement("SELECT id FROM categoria WHERE lower(nombre) = lower(?)")) {
+                    ps.setString(1, categoria);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            categoriaId = rs.getInt(1);
+                        }
+                    }
+                }
+                if (categoriaId == null) {
+                    cn.rollback();
+                    return 2;
+                }
+                String sql = "UPDATE producto SET categoria_id = ?, nombre = ?, presentacion = ?, precio = ?, "
+                        + "costo_unitario = ?, descripcion = ?, ingredientes = ?, estado = ? WHERE id = ?";
+                try (PreparedStatement ps = cn.prepareStatement(sql)) {
+                    ps.setInt(1, categoriaId);
+                    ps.setString(2, nombre);
+                    ps.setString(3, presentacion);
+                    ps.setBigDecimal(4, precio);
+                    ps.setBigDecimal(5, costo);
+                    ps.setString(6, vacioANulo(descripcion));
+                    ps.setString(7, vacioANulo(ingredientes));
+                    ps.setString(8, estado);
+                    ps.setInt(9, id);
+                    if (ps.executeUpdate() == 0) {
+                        cn.rollback();
+                        return 1;
+                    }
+                }
+                guardarImagenes(cn, id, nombre, imagenes);
+                cn.commit();
+                return 0;
+            } catch (SQLException e) {
+                cn.rollback();
+                throw e;
+            }
+        }
+    }
+
+    /** Deja en las posiciones 1 a 4 las imágenes dadas (una posición vacía queda sin imagen). */
+    private static void guardarImagenes(Connection cn, int productoId, String nombre, List<String> imagenes) throws SQLException {
+        try (PreparedStatement borrar = cn.prepareStatement("DELETE FROM producto_imagen WHERE producto_id = ? AND orden = ?");
+             PreparedStatement poner = cn.prepareStatement(
+                     "INSERT INTO producto_imagen (producto_id, url, texto_alternativo, orden) VALUES (?, ?, ?, ?)")) {
+            for (int i = 0; i < VISTAS; i++) {
+                borrar.setInt(1, productoId);
+                borrar.setInt(2, i + 1);
+                borrar.executeUpdate();
+                String url = i < imagenes.size() ? imagenes.get(i) : "";
+                if (url != null && !url.isEmpty()) {
+                    poner.setInt(1, productoId);
+                    poner.setString(2, url);
+                    poner.setString(3, nombre + " - " + NOMBRE_VISTA[i]);
+                    poner.setInt(4, i + 1);
+                    poner.executeUpdate();
+                }
+            }
+        }
+    }
+
+    private static String vacioANulo(String texto) {
+        return texto == null || texto.isEmpty() ? null : texto;
     }
 
     /**
@@ -146,15 +235,6 @@ public class ProductoAdminDAO extends BaseDAO {
             ps.setInt(2, firmada);
             ps.setInt(3, productoId);
             ps.setInt(4, firmada);
-            return ps.executeUpdate() == 1;
-        }
-    }
-
-    public boolean cambiarEstado(int productoId, String estado) throws SQLException {
-        try (Connection cn = abrir();
-             PreparedStatement ps = cn.prepareStatement("UPDATE producto SET estado = ? WHERE id = ?")) {
-            ps.setString(1, estado);
-            ps.setInt(2, productoId);
             return ps.executeUpdate() == 1;
         }
     }

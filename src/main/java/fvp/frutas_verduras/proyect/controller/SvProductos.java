@@ -15,9 +15,10 @@ import java.util.Set;
 
 /**
  * GET  /admin/productos                   -> productos con su desglose de inventario
- * POST /admin/productos accion=crear      -> nombre, categoria, presentacion, precio, costo, imagen_url, existencia
+ * POST /admin/productos accion=crear      -> nombre, categoria, presentacion, precio, costo, descripcion, ingredientes,
+ *                                            imagen1..imagen4 (frontal, trasera, en perspectiva, en uso), existencia
+ * POST /admin/productos accion=editar     -> lo mismo + id y estado (DISPONIBLE|AGOTADO|PROXIMAMENTE|OCULTO), sin existencia
  * POST /admin/productos accion=movimiento -> id, tipo (entradas|vendidas|muestras|devoluciones|ajustes), cantidad
- * POST /admin/productos accion=estado     -> id, estado (DISPONIBLE|AGOTADO|PROXIMAMENTE|OCULTO)
  */
 @WebServlet("/admin/productos")
 public class SvProductos extends SvBase {
@@ -41,41 +42,78 @@ public class SvProductos extends SvBase {
                 return crear(req);
             case "movimiento":
                 return movimiento(req);
-            case "estado":
-                return estado(req);
+            case "editar":
+                return editar(req);
             default:
                 throw new ErrorSv(400, "Acción no válida.");
         }
     }
 
-    private Object crear(HttpServletRequest req) throws SQLException, ErrorSv {
+    /** Datos comunes de "crear" y "editar", ya validados. */
+    private record Datos(String nombre, String categoria, String presentacion, BigDecimal precio, BigDecimal costo,
+                         String descripcion, String ingredientes, List<String> imagenes) {
+    }
+
+    private Datos leer(HttpServletRequest req) throws ErrorSv {
         String nombre = Web.texto(req, "nombre");
-        String categoria = Web.texto(req, "categoria");
         String presentacion = Web.texto(req, "presentacion");
-        String imagen = Web.texto(req, "imagen_url");
+        String descripcion = Web.texto(req, "descripcion");
+        String ingredientes = Web.texto(req, "ingredientes");
         if (nombre.isEmpty() || nombre.length() > 100) {
             throw new ErrorSv(400, "El nombre es obligatorio (máximo 100 caracteres).");
         }
         if (presentacion.isEmpty() || presentacion.length() > 50) {
             throw new ErrorSv(400, "La presentación es obligatoria (máximo 50 caracteres).");
         }
-        if (!imagen.isEmpty() && (imagen.length() > 500 || !imagen.matches("(?i)https?://\\S+"))) {
-            throw new ErrorSv(400, "La imagen debe ser un enlace que empiece con http:// o https://.");
+        if (descripcion.length() > 255 || ingredientes.length() > 255) {
+            throw new ErrorSv(400, "La descripción y los ingredientes admiten máximo 255 caracteres.");
+        }
+        List<String> imagenes = new ArrayList<>();
+        for (int i = 1; i <= ProductoAdminDAO.VISTAS; i++) {
+            String url = Web.texto(req, "imagen" + i);
+            if (!url.isEmpty() && (url.length() > 500 || !url.matches("(?i)https?://\\S+"))) {
+                throw new ErrorSv(400, "Las imágenes deben ser enlaces que empiecen con http:// o https://.");
+            }
+            imagenes.add(url);
         }
         BigDecimal precio = dinero(req, "precio", "El precio");
         String costoTexto = Web.texto(req, "costo");
         BigDecimal costo = costoTexto.isEmpty() ? BigDecimal.ZERO : dinero(req, "costo", "El costo");
+        return new Datos(nombre, Web.texto(req, "categoria"), presentacion, precio, costo, descripcion, ingredientes, imagenes);
+    }
+
+    private Object crear(HttpServletRequest req) throws SQLException, ErrorSv {
+        Datos d = leer(req);
         Integer existencia = Web.texto(req, "existencia").isEmpty() ? Integer.valueOf(0) : Web.entero(req, "existencia");
         if (existencia == null || existencia < 0 || existencia > 1_000_000) {
             throw new ErrorSv(400, "La existencia inicial no es válida.");
         }
-        int id = dao.crear(nombre, categoria, presentacion, precio, costo, imagen, existencia);
+        int id = dao.crear(d.nombre(), d.categoria(), d.presentacion(), d.precio(), d.costo(),
+                d.descripcion(), d.ingredientes(), d.imagenes(), existencia);
         if (id < 0) {
             throw new ErrorSv(400, "La categoría no existe.");
         }
         Map<String, Object> m = ok();
         m.put("id", id);
         return m;
+    }
+
+    private Object editar(HttpServletRequest req) throws SQLException, ErrorSv {
+        Integer id = Web.entero(req, "id");
+        String estado = Web.texto(req, "estado");
+        if (id == null || !ESTADOS.contains(estado)) {
+            throw new ErrorSv(400, "Datos del producto no válidos.");
+        }
+        Datos d = leer(req);
+        switch (dao.actualizar(id, d.nombre(), d.categoria(), d.presentacion(), d.precio(), d.costo(),
+                d.descripcion(), d.ingredientes(), estado, d.imagenes())) {
+            case 1:
+                throw new ErrorSv(404, "El producto no existe.");
+            case 2:
+                throw new ErrorSv(400, "La categoría no existe.");
+            default:
+                return ok();
+        }
     }
 
     private Object movimiento(HttpServletRequest req) throws SQLException, ErrorSv {
@@ -86,18 +124,6 @@ public class SvProductos extends SvBase {
         }
         if (!dao.registrarMovimiento(id, Web.texto(req, "tipo"), cantidad)) {
             throw new ErrorSv(409, "No se pudo registrar: la existencia no puede quedar en negativo.");
-        }
-        return ok();
-    }
-
-    private Object estado(HttpServletRequest req) throws SQLException, ErrorSv {
-        Integer id = Web.entero(req, "id");
-        String estado = Web.texto(req, "estado");
-        if (id == null || !ESTADOS.contains(estado)) {
-            throw new ErrorSv(400, "Estado no válido.");
-        }
-        if (!dao.cambiarEstado(id, estado)) {
-            throw new ErrorSv(404, "El producto no existe.");
         }
         return ok();
     }

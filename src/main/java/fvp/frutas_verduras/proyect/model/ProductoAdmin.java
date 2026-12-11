@@ -2,11 +2,16 @@ package fvp.frutas_verduras.proyect.model;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
-/** Un producto con su desglose de inventario (por tipo de movimiento). */
+/**
+ * Un producto con su desglose de inventario (por tipo de movimiento).
+ * imagenes: las 4 vistas de la ficha (1 frontal, 2 trasera, 3 en perspectiva, 4 en uso); "" si falta alguna.
+ */
 public record ProductoAdmin(int id, String nombre, String categoria, String presentacion,
-                            BigDecimal precio, BigDecimal costo, String estado, String imagenUrl,
+                            BigDecimal precio, BigDecimal costo, String estado,
+                            String descripcion, String ingredientes, List<String> imagenes,
                             int inicial, int entradas, int vendidas, int muestras,
                             int devoluciones, int ajustes) {
 
@@ -32,7 +37,10 @@ public record ProductoAdmin(int id, String nombre, String categoria, String pres
         m.put("precio", precio);
         m.put("costo", costo);
         m.put("estado", estado);
-        m.put("imagen_url", imagenUrl);
+        m.put("descripcion", descripcion);
+        m.put("ingredientes", ingredientes);
+        m.put("imagen_url", imagenes.get(0));   // la principal (frontal)
+        m.put("imagenes", imagenes);
         m.put("existencia", existencia());
         m.put("desglose", d);
         return m;
