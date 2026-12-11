@@ -44,18 +44,21 @@ final class ComprobantePdf {
         return pdf.armar(imagenLogo, imagenMascota);
     }
 
-    /** Mascota centrada, a partir de la posición actual; deja "y" debajo de ella. */
-    private void dibujarMascota(BufferedImage mascota) {
-        double escala = Math.min(180.0 / mascota.getWidth(), 180.0 / mascota.getHeight());
+    /** Mascota pequeña a la izquierda, más abajo y alineada con el bloque de totales. */
+    private void dibujarMascota(BufferedImage mascota, int yReferenciaTotales, int yPie) {
+        double escala = Math.min(68.0 / mascota.getWidth(), 68.0 / mascota.getHeight());
         int ancho = (int) (mascota.getWidth() * escala);
         int alto = (int) (mascota.getHeight() * escala);
-        if (y - alto - 60 < 30) {      // no cabe junto con el texto final: pasa a otra página
-            nuevaPagina();
-            y = 750;
+
+        int xMascota = 50;
+        int yMascota = yReferenciaTotales - alto - 6;
+        int limiteInferior = yPie + 26;
+        if (yMascota < limiteInferior) {
+            yMascota = limiteInferior;
         }
+
         pagina.append("q ").append(ancho).append(" 0 0 ").append(alto).append(' ')
-              .append(306 - ancho / 2).append(' ').append(y - alto).append(" cm /Mascota Do Q\n");
-        y -= alto + 20;
+              .append(xMascota).append(' ').append(yMascota).append(" cm /Mascota Do Q\n");
     }
 
     private void dibujar(Comprobante c, BufferedImage logo, BufferedImage mascota) {
@@ -70,7 +73,7 @@ final class ComprobantePdf {
                   .append(762 - (int) (logo.getHeight() * escala)).append(" cm /Logo Do Q\n");
             x = 132;
         }
-  
+
         derecha(562, 740, 14, true, VERDE_OSCURO, "COMPROBANTE DE PEDIDO");
         derecha(562, 722, 12, true, NEGRO, String.format("No. %06d", c.numero()));
         derecha(562, 706, 10, false, GRIS, "Emitido: " + fecha(c.emitidoEn()));
@@ -120,10 +123,11 @@ final class ComprobantePdf {
         }
 
         // Totales
-        if (y < 170) {
+        if (y < 190) {
             nuevaPagina();
             y = 740;
         }
+        int yInicioTotales = y;
         derecha(458, y, 10, false, NEGRO, "Subtotal");
         derecha(554, y, 10, false, NEGRO, lempiras(c.subtotal()));
         y -= 16;
@@ -133,12 +137,13 @@ final class ComprobantePdf {
         rectangulo(330, y - 8, 232, 26, NARANJA);
         texto(342, y, 13, true, VERDE_OSCURO, "TOTAL A PAGAR");
         derecha(554, y, 13, true, VERDE_OSCURO, lempiras(c.total()));
-        y -= 22;
+
+        int yPie = y - 58;
         if (mascota != null) {
-            dibujarMascota(mascota);
-        } else {
-            y -= 24;
+            dibujarMascota(mascota, yInicioTotales, yPie);
         }
+
+        y = yPie;
         texto(50, y, 11, true, VERDE_OSCURO, "¡Gracias por tu compra!");
         texto(50, y - 16, 9, false, GRIS, "Pagas al recibir tu pedido. Te contactaremos para coordinar la entrega.");
         texto(50, y - 29, 9, false, GRIS, "Este comprobante no es una factura fiscal.");

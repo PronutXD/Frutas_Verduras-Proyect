@@ -48,7 +48,7 @@ public class ComprobanteServlet extends HttpServlet {
             pdf = ComprobantePdf.generar(c, logo, mascota);
         }
         res.setContentType("application/pdf");
-        res.setHeader("Content-Disposition", "attachment; filename=\"comprobante-crispa-" + pedidoId + ".pdf\"");
+        res.setHeader("Content-Disposition", "attachment; filename=\"comprobante-krocia-" + pedidoId + ".pdf\"");
         res.setContentLength(pdf.length);
         res.getOutputStream().write(pdf);
     }
