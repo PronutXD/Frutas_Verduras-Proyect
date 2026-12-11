@@ -1,18 +1,21 @@
 
 <%-- Asistente de negocio (SOLO administración). Se incluye dentro de views/private/admin:
      <%@ include file="/views/assets/components/private/chatbot-admin.jsp" %>
-     En administración con barra inferior en celular, define :root { --chat-bottom: 5.5rem; } --%>
+     En administración con barra inferior en celular, define :root { --chat-bottom: 4.5rem; } --%>
 <style>
     #cbAdmin [hidden], #cbAdminPanel[hidden] { display: none !important; }
     @keyframes cbaPunto { 0%, 80%, 100% { opacity: .25 } 40% { opacity: 1 } }
+    /* Celular: la burbuja queda por encima de la barra inferior (4.5rem) y es solo un icono; en escritorio vuelve a 1rem con texto. */
+    #cbAdmin { --chat-bottom: 4.5rem; }
+    @media (min-width: 768px) { #cbAdmin { --chat-bottom: 1rem; } }
     .cba-punto { animation: cbaPunto 1.2s infinite; }
     .cba-punto:nth-child(2) { animation-delay: .2s; } .cba-punto:nth-child(3) { animation-delay: .4s; }
 </style>
 <div id="cbAdmin">
     <button type="button" id="cbAdminAbrir" aria-label="Abrir asistente de negocio" style="bottom: var(--chat-bottom, 1rem)"
-            class="fixed right-4 z-50 h-14 pl-4 pr-5 rounded-full bg-cv-dark hover:bg-cv-green text-white shadow-lg flex items-center gap-2 cursor-pointer">
+            class="fixed right-4 z-50 w-12 h-12 md:w-auto md:h-14 md:pl-4 md:pr-5 justify-center rounded-full bg-cv-dark hover:bg-cv-green text-white shadow-lg flex items-center gap-2 cursor-pointer">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7A51D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
-        <span class="text-sm font-bold">Preguntar</span>
+        <span class="hidden md:inline text-sm font-bold">Preguntar</span>
     </button>
 
     <section id="cbAdminPanel" hidden role="dialog" aria-label="Asistente de negocio"
