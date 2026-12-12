@@ -7,12 +7,12 @@
             <div class="aspect-square rounded-3xl bg-white border border-dashed border-cv-dark/25 flex items-center justify-center text-sm font-bold">Foto del producto</div>
         </c:when>
         <c:otherwise>
-            <img id="fotoGrande" src="<c:out value='${imagenes[0].url}'/>" alt="<c:out value='${producto.nombre}'/>" class="w-full aspect-square rounded-3xl object-cover bg-white border border-cv-dark/10">
+            <img referrerpolicy="no-referrer" id="fotoGrande" src="<c:out value='${imagenes[0].url}'/>" alt="<c:out value='${producto.nombre}'/>" class="w-full aspect-square rounded-3xl object-cover bg-white border border-cv-dark/10">
             <div class="grid grid-cols-4 gap-2 mt-3">
                 <c:forEach var="img" items="${imagenes}" varStatus="st">
                     <button type="button" data-url="<c:out value='${img.url}'/>" aria-label="Ver foto ${st.count}" aria-pressed="${st.first}"
                             class="miniatura aspect-square overflow-hidden rounded-xl border-2 ${st.first ? 'border-cv-green' : 'border-cv-dark/10'} bg-white cursor-pointer">
-                        <img src="<c:out value='${img.url}'/>" alt="<c:out value='${img.textoAlternativo}'/>" class="w-full h-full object-cover">
+                        <img referrerpolicy="no-referrer" src="<c:out value='${img.url}'/>" alt="<c:out value='${img.textoAlternativo}'/>" class="w-full h-full object-cover">
                     </button>
                 </c:forEach>
             </div>

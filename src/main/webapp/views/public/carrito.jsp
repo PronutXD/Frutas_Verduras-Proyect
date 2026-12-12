@@ -117,7 +117,7 @@
             const boton = 'class="w-11 h-11 text-xl font-bold cursor-pointer"';
             document.getElementById('lista').innerHTML = carrito.map(function (p, i) {
                 return '<li class="bg-white rounded-2xl border border-cv-dark/10 p-3 md:p-4 flex gap-4">' +
-                    (p.imagen ? '<img src="' + esc(p.imagen) + '" alt="" class="w-20 h-20 md:w-28 md:h-28 shrink-0 rounded-xl object-cover">'
+                    (p.imagen ? '<img referrerpolicy="no-referrer" src="' + esc(p.imagen) + '" alt="" class="w-20 h-20 md:w-28 md:h-28 shrink-0 rounded-xl object-cover">'
                               : '<div class="w-20 h-20 md:w-28 md:h-28 shrink-0 rounded-xl bg-cv-cream border border-dashed border-cv-dark/25 flex items-center justify-center text-xs">Foto</div>') +
                     '<div class="flex-1 min-w-0 flex flex-col justify-between gap-2">' +
                         '<div class="flex justify-between gap-3"><div><p class="text-sm md:text-base font-bold">' + esc(p.nombre) + '</p><p class="text-xs text-cv-dark/70">' + esc(p.presentacion) + ' &bull; ' + lempiras(p.precio) + ' c/u</p></div>' +

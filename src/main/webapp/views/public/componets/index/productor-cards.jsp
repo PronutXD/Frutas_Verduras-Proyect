@@ -16,7 +16,7 @@
             <a href="${pageContext.request.contextPath}/producto?id=${p.id}" class="relative block aspect-square bg-cv-cream overflow-hidden">
                 <c:choose>
                     <c:when test="${not empty p.imagenUrl}">
-                        <img src="<c:out value='${p.imagenUrl}'/>" alt="<c:out value='${p.nombre}'/>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <img referrerpolicy="no-referrer" src="<c:out value='${p.imagenUrl}'/>" alt="<c:out value='${p.nombre}'/>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                     </c:when>
                     <c:otherwise><span class="w-full h-full flex items-center justify-center text-xs text-cv-dark/60">Foto</span></c:otherwise>
                 </c:choose>

@@ -33,6 +33,9 @@ public class ProductoAdminDAO extends BaseDAO {
     public List<ProductoAdmin> listar() throws SQLException {
         String sql = "SELECT p.id, p.nombre, c.nombre AS categoria, p.presentacion, p.precio, p.costo_unitario, p.estado, "
                 + "COALESCE(p.descripcion, '') AS descripcion, COALESCE(p.ingredientes, '') AS ingredientes, "
+                + "COALESCE(p.descripcion_larga, '') AS descripcion_larga, COALESCE(p.sabor_textura, '') AS sabor_textura, "
+                + "COALESCE(p.usos, '') AS usos, COALESCE(p.conservacion, '') AS conservacion, "
+                + "COALESCE(p.vida_util, '') AS vida_util, COALESCE(p.elaboracion, '') AS elaboracion, "
                 + "COALESCE(SUM(m.cantidad) FILTER (WHERE m.tipo = 'INICIAL'), 0) AS inicial, "
                 + "COALESCE(SUM(m.cantidad) FILTER (WHERE m.tipo = 'ENTRADA'), 0) AS entradas, "
                 + "COALESCE(-SUM(m.cantidad) FILTER (WHERE m.tipo = 'VENTA'), 0) AS vendidas, "
@@ -57,11 +60,33 @@ public class ProductoAdminDAO extends BaseDAO {
                     lista.add(new ProductoAdmin(rs.getInt("id"), rs.getString("nombre"), rs.getString("categoria"),
                             rs.getString("presentacion"), rs.getBigDecimal("precio"), rs.getBigDecimal("costo_unitario"),
                             rs.getString("estado"), rs.getString("descripcion"), rs.getString("ingredientes"),
+                            ficha(rs),
                             Arrays.asList(v), rs.getInt("inicial"), rs.getInt("entradas"), rs.getInt("vendidas"),
                             rs.getInt("muestras"), rs.getInt("devoluciones"), rs.getInt("ajustes")));
                 }
                 return lista;
             }
+        }
+    }
+
+    /** Campos de la ficha, en el orden en que los muestra la pantalla. */
+    public static final List<String> CAMPOS_FICHA =
+            List.of("descripcion_larga", "sabor_textura", "usos", "conservacion", "vida_util", "elaboracion");
+
+    private static Map<String, String> ficha(ResultSet rs) throws SQLException {
+        Map<String, String> f = new java.util.LinkedHashMap<>();
+        for (String c : CAMPOS_FICHA) {
+            f.put(c, rs.getString(c));
+        }
+        return f;
+    }
+
+    private static final String SET_FICHA = "descripcion_larga = ?, sabor_textura = ?, usos = ?, "
+            + "conservacion = ?, vida_util = ?, elaboracion = ?";
+
+    private static void ponerFicha(PreparedStatement ps, int desde, Map<String, String> ficha) throws SQLException {
+        for (int i = 0; i < CAMPOS_FICHA.size(); i++) {
+            ps.setString(desde + i, vacioANulo(ficha.get(CAMPOS_FICHA.get(i))));
         }
     }
 
@@ -76,7 +101,8 @@ public class ProductoAdminDAO extends BaseDAO {
      * Devuelve el id nuevo, o -1 si la categoría no existe.
      */
     public int crear(String nombre, String categoria, String presentacion, BigDecimal precio, BigDecimal costo,
-                     String descripcion, String ingredientes, List<String> imagenes, int existenciaInicial) throws SQLException {
+                     String descripcion, String ingredientes, Map<String, String> ficha,
+                     List<String> imagenes, int existenciaInicial) throws SQLException {
         try (Connection cn = abrir()) {
             cn.setAutoCommit(false);
             try {
@@ -104,10 +130,12 @@ public class ProductoAdminDAO extends BaseDAO {
 
                 int id;
                 String insertar = conCodigo
-                        ? "INSERT INTO producto (categoria_id, nombre, presentacion, precio, costo_unitario, descripcion, ingredientes, codigo) "
-                          + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id"
-                        : "INSERT INTO producto (categoria_id, nombre, presentacion, precio, costo_unitario, descripcion, ingredientes) "
-                          + "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id";
+                        ? "INSERT INTO producto (categoria_id, nombre, presentacion, precio, costo_unitario, descripcion, ingredientes, codigo, "
+                          + "descripcion_larga, sabor_textura, usos, conservacion, vida_util, elaboracion) "
+                          + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id"
+                        : "INSERT INTO producto (categoria_id, nombre, presentacion, precio, costo_unitario, descripcion, ingredientes, "
+                          + "descripcion_larga, sabor_textura, usos, conservacion, vida_util, elaboracion) "
+                          + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
                 try (PreparedStatement ps = cn.prepareStatement(insertar)) {
                     ps.setInt(1, categoriaId);
                     ps.setString(2, nombre);
@@ -119,6 +147,7 @@ public class ProductoAdminDAO extends BaseDAO {
                     if (conCodigo) {
                         ps.setString(8, codigoNuevo());
                     }
+                    ponerFicha(ps, conCodigo ? 9 : 8, ficha);
                     try (ResultSet rs = ps.executeQuery()) {
                         rs.next();
                         id = rs.getInt(1);
@@ -147,7 +176,8 @@ public class ProductoAdminDAO extends BaseDAO {
      * no existe y 2 si la categoría no existe.
      */
     public int actualizar(int id, String nombre, String categoria, String presentacion, BigDecimal precio, BigDecimal costo,
-                          String descripcion, String ingredientes, String estado, List<String> imagenes) throws SQLException {
+                          String descripcion, String ingredientes, Map<String, String> ficha,
+                          String estado, List<String> imagenes) throws SQLException {
         try (Connection cn = abrir()) {
             cn.setAutoCommit(false);
             try {
@@ -165,7 +195,8 @@ public class ProductoAdminDAO extends BaseDAO {
                     return 2;
                 }
                 String sql = "UPDATE producto SET categoria_id = ?, nombre = ?, presentacion = ?, precio = ?, "
-                        + "costo_unitario = ?, descripcion = ?, ingredientes = ?, estado = ? WHERE id = ?";
+                        + "costo_unitario = ?, descripcion = ?, ingredientes = ?, estado = ?, "
+                        + SET_FICHA + " WHERE id = ?";
                 try (PreparedStatement ps = cn.prepareStatement(sql)) {
                     ps.setInt(1, categoriaId);
                     ps.setString(2, nombre);
@@ -175,7 +206,8 @@ public class ProductoAdminDAO extends BaseDAO {
                     ps.setString(6, vacioANulo(descripcion));
                     ps.setString(7, vacioANulo(ingredientes));
                     ps.setString(8, estado);
-                    ps.setInt(9, id);
+                    ponerFicha(ps, 9, ficha);
+                    ps.setInt(15, id);
                     if (ps.executeUpdate() == 0) {
                         cn.rollback();
                         return 1;

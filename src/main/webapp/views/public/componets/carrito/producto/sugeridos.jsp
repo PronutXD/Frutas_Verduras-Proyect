@@ -8,7 +8,7 @@
         <c:forEach var="s" items="${sugeridos}">
             <li class="bg-white rounded-2xl border border-cv-dark/10 p-3 space-y-2 last:hidden md:last:block">
                 <c:choose>
-                    <c:when test="${not empty s.imagenUrl}"><img src="<c:out value='${s.imagenUrl}'/>" alt="<c:out value='${s.nombre}'/>" class="w-full aspect-square rounded-xl object-cover"></c:when>
+                    <c:when test="${not empty s.imagenUrl}"><img referrerpolicy="no-referrer" src="<c:out value='${s.imagenUrl}'/>" alt="<c:out value='${s.nombre}'/>" class="w-full aspect-square rounded-xl object-cover"></c:when>
                     <c:otherwise><div class="aspect-square rounded-xl bg-cv-cream border border-dashed border-cv-dark/25 flex items-center justify-center text-xs">Foto</div></c:otherwise>
                 </c:choose>
                 <p class="text-sm font-bold leading-tight"><c:out value="${s.nombre}"/></p>

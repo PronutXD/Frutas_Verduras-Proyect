@@ -16,6 +16,7 @@ import java.util.Set;
 /**
  * GET  /admin/productos                   -> productos con su desglose de inventario
  * POST /admin/productos accion=crear      -> nombre, categoria, presentacion, precio, costo, descripcion, ingredientes,
+ *                                            descripcion_larga, sabor_textura, usos, conservacion, vida_util, elaboracion,
  *                                            imagen1..imagen4 (frontal, trasera, en perspectiva, en uso), existencia
  * POST /admin/productos accion=editar     -> lo mismo + id y estado (DISPONIBLE|AGOTADO|PROXIMAMENTE|OCULTO), sin existencia
  * POST /admin/productos accion=movimiento -> id, tipo (entradas|vendidas|muestras|devoluciones|ajustes), cantidad
@@ -51,7 +52,8 @@ public class SvProductos extends SvBase {
 
     /** Datos comunes de "crear" y "editar", ya validados. */
     private record Datos(String nombre, String categoria, String presentacion, BigDecimal precio, BigDecimal costo,
-                         String descripcion, String ingredientes, List<String> imagenes) {
+                         String descripcion, String ingredientes, Map<String, String> ficha,
+                         List<String> imagenes) {
     }
 
     private Datos leer(HttpServletRequest req) throws ErrorSv {
@@ -76,10 +78,20 @@ public class SvProductos extends SvBase {
             }
             imagenes.add(url);
         }
+        Map<String, String> ficha = new LinkedHashMap<>();
+        for (String campo : ProductoAdminDAO.CAMPOS_FICHA) {
+            String valor = Web.texto(req, campo);
+            int maximo = campo.equals("descripcion_larga") || campo.equals("sabor_textura") || campo.equals("conservacion")
+                    ? 2000 : campo.equals("vida_util") ? 100 : 255;
+            if (valor.length() > maximo) {
+                throw new ErrorSv(400, "El campo \"" + campo.replace('_', ' ') + "\" admite máximo " + maximo + " caracteres.");
+            }
+            ficha.put(campo, valor);
+        }
         BigDecimal precio = dinero(req, "precio", "El precio");
         String costoTexto = Web.texto(req, "costo");
         BigDecimal costo = costoTexto.isEmpty() ? BigDecimal.ZERO : dinero(req, "costo", "El costo");
-        return new Datos(nombre, Web.texto(req, "categoria"), presentacion, precio, costo, descripcion, ingredientes, imagenes);
+        return new Datos(nombre, Web.texto(req, "categoria"), presentacion, precio, costo, descripcion, ingredientes, ficha, imagenes);
     }
 
     private Object crear(HttpServletRequest req) throws SQLException, ErrorSv {
@@ -89,7 +101,7 @@ public class SvProductos extends SvBase {
             throw new ErrorSv(400, "La existencia inicial no es válida.");
         }
         int id = dao.crear(d.nombre(), d.categoria(), d.presentacion(), d.precio(), d.costo(),
-                d.descripcion(), d.ingredientes(), d.imagenes(), existencia);
+                d.descripcion(), d.ingredientes(), d.ficha(), d.imagenes(), existencia);
         if (id < 0) {
             throw new ErrorSv(400, "La categoría no existe.");
         }
@@ -106,7 +118,7 @@ public class SvProductos extends SvBase {
         }
         Datos d = leer(req);
         switch (dao.actualizar(id, d.nombre(), d.categoria(), d.presentacion(), d.precio(), d.costo(),
-                d.descripcion(), d.ingredientes(), estado, d.imagenes())) {
+                d.descripcion(), d.ingredientes(), d.ficha(), estado, d.imagenes())) {
             case 1:
                 throw new ErrorSv(404, "El producto no existe.");
             case 2:

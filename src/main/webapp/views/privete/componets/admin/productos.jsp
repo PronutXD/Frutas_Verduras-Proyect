@@ -267,6 +267,14 @@
                 '</div>' +
                 '<div><label for="fpDescripcion" class="block text-xs font-semibold mb-1">Descripción</label><textarea id="fpDescripcion" rows="2" maxlength="255" placeholder="Texto corto que ve el cliente" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.descripcion) + '</textarea></div>' +
                 '<div><label for="fpIngredientes" class="block text-xs font-semibold mb-1">Ingredientes</label><input id="fpIngredientes" type="text" maxlength="255" placeholder="Ej. Mango 100 %" value="' + v(pr && pr.ingredientes) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                '<fieldset class="space-y-2.5 pt-1"><legend class="text-xs font-bold uppercase tracking-wider text-cv-dark/65 mb-1">Ficha del producto (opcional)</legend>' +
+                '<div><label for="fpDescLarga" class="block text-xs font-semibold mb-1">Descripción larga</label><textarea id="fpDescLarga" rows="3" maxlength="2000" placeholder="Detalle completo para la página del producto" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.ficha && pr.ficha.descripcion_larga) + '</textarea></div>' +
+                '<div><label for="fpSabor" class="block text-xs font-semibold mb-1">Sabor y textura</label><textarea id="fpSabor" rows="2" maxlength="2000" placeholder="Ej. Dulce y crujiente" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.ficha && pr.ficha.sabor_textura) + '</textarea></div>' +
+                '<div><label for="fpUsos" class="block text-xs font-semibold mb-1">Usos sugeridos</label><input id="fpUsos" type="text" maxlength="255" placeholder="Ej. Snack, cereales, repostería" value="' + v(pr && pr.ficha && pr.ficha.usos) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                '<div><label for="fpConservacion" class="block text-xs font-semibold mb-1">Conservación</label><textarea id="fpConservacion" rows="2" maxlength="2000" placeholder="Ej. Lugar fresco y seco, bien cerrado" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.ficha && pr.ficha.conservacion) + '</textarea></div>' +
+                '<div><label for="fpVidaUtil" class="block text-xs font-semibold mb-1">Vida útil</label><input id="fpVidaUtil" type="text" maxlength="100" placeholder="Ej. 12 meses" value="' + v(pr && pr.ficha && pr.ficha.vida_util) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                '<div><label for="fpElaboracion" class="block text-xs font-semibold mb-1">Elaboración</label><input id="fpElaboracion" type="text" maxlength="255" placeholder="Ej. Deshidratado a baja temperatura" value="' + v(pr && pr.ficha && pr.ficha.elaboracion) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                '</fieldset>' +
                 (pr
                     ? '<div><label for="fpEstado" class="block text-xs font-semibold mb-1">Estado</label><select id="fpEstado" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + estados + '</select></div>'
                     : '<div><label for="fpExistencia" class="block text-xs font-semibold mb-1">Existencia inicial</label><input id="fpExistencia" type="number" min="0" step="1" placeholder="25" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>') +
@@ -292,6 +300,12 @@
                 costo: campo('fpCosto'),
                 descripcion: campo('fpDescripcion'),
                 ingredientes: campo('fpIngredientes'),
+                descripcion_larga: campo('fpDescLarga'),
+                sabor_textura: campo('fpSabor'),
+                usos: campo('fpUsos'),
+                conservacion: campo('fpConservacion'),
+                vida_util: campo('fpVidaUtil'),
+                elaboracion: campo('fpElaboracion'),
                 imagen1: campo('fpImagen1'),
                 imagen2: campo('fpImagen2'),
                 imagen3: campo('fpImagen3'),
