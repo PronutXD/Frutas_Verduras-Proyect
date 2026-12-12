@@ -15,7 +15,11 @@
 </section>
 
 <script>
-    let adminsData = [{ id: 1, nombre: miCuenta.nombre, correo: miCuenta.correo, activo: true }];
+    let adminsData = [];
+
+    async function cargarAdmins() {
+        adminsData = await api('administradores');
+    }
 
     function renderAdmins() {
         document.getElementById('listaAdmins').innerHTML = adminsData.map(function (a) {
@@ -29,21 +33,35 @@
         }).join('');
     }
 
-    function alternarAdmin(id) {
-        adminsData.forEach(function (a) { if (a.id === id) a.activo = !a.activo; });
+    async function alternarAdmin(id) {
+        try {
+            await api('administradores', { accion: 'alternar', id: id });
+            await cargarAdmins();
+        } catch (e) {
+            showToast(e.message);
+            return;
+        }
         renderAdmins();
     }
 
-    document.getElementById('formAdmin').addEventListener('submit', function (e) {
+    document.getElementById('formAdmin').addEventListener('submit', async function (e) {
         e.preventDefault();
-        const correo = document.getElementById('admCorreo').value.trim().toLowerCase();
-        if (adminsData.some(function (a) { return a.correo === correo; })) {
-            showToast('Ese correo ya está registrado');
+        const formulario = e.target;
+        try {
+            await api('administradores', {
+                accion: 'crear',
+                nombre: document.getElementById('admNombre').value.trim(),
+                correo: document.getElementById('admCorreo').value.trim(),
+                telefono: document.getElementById('admTelefono').value.trim(),
+                password: document.getElementById('admPass').value
+            });
+            await cargarAdmins();
+        } catch (err) {
+            showToast(err.message);
             return;
         }
-        adminsData.push({ id: adminsData.length + 1, nombre: document.getElementById('admNombre').value.trim(), correo: correo, activo: true });
-        e.target.reset();
+        formulario.reset();
         renderAdmins();
-        showToast('Administrador creado (simulación)');
+        showToast('Administrador creado');
     });
 </script>

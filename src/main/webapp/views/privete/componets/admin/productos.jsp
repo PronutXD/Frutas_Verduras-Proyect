@@ -59,84 +59,16 @@
 </section>
 
 <script>
-    let productosData = [
-        {
-            id: 'PRD-01',
-            imagen_url: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=300&q=80',
-            nombre: 'Mango Deshidratado',
-            categoria: 'Frutas',
-            presentacion: 'Bolsa 80 g',
-            precio: 95,
-            estado: 'DISPONIBLE',
-            existencia: 42,
-            desglose: {
-                inicial: 60,
-                entradas: 20,
-                vendidas: 31,
-                muestras: 5,
-                devoluciones: 1,
-                ajustes: -3,
-                existencia: 42
-            }
-        },
-        {
-            id: 'PRD-02',
-            imagen_url: 'https://images.unsplash.com/photo-1589820296156-2454bb8a6ad1?auto=format&fit=crop&w=300&q=80',
-            nombre: 'Piña Deshidratada',
-            categoria: 'Frutas',
-            presentacion: 'Bolsa 80 g',
-            precio: 90,
-            estado: 'DISPONIBLE',
-            existencia: 28,
-            desglose: {
-                inicial: 40,
-                entradas: 15,
-                vendidas: 22,
-                muestras: 4,
-                devoluciones: 0,
-                ajustes: -1,
-                existencia: 28
-            }
-        },
-        {
-            id: 'PRD-03',
-            imagen_url: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=80',
-            nombre: 'Banano Deshidratado',
-            categoria: 'Frutas',
-            presentacion: 'Bolsa 75 g',
-            precio: 75,
-            estado: 'DISPONIBLE',
-            existencia: 35,
-            desglose: {
-                inicial: 50,
-                entradas: 10,
-                vendidas: 20,
-                muestras: 5,
-                devoluciones: 0,
-                ajustes: 0,
-                existencia: 35
-            }
-        },
-        {
-            id: 'PRD-04',
-            imagen_url: 'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=300&q=80',
-            nombre: 'Mix de Frutas',
-            categoria: 'Mix',
-            presentacion: 'Bolsa 120 g',
-            precio: 105,
-            estado: 'DISPONIBLE',
-            existencia: 19,
-            desglose: {
-                inicial: 30,
-                entradas: 12,
-                vendidas: 18,
-                muestras: 4,
-                devoluciones: 0,
-                ajustes: -1,
-                existencia: 19
-            }
-        }
-    ];
+    let productosData = [];
+
+    async function cargarProductos() {
+        productosData = await api('productos');
+    }
+
+    // Imagen del producto; si no tiene, se muestra el isotipo de Krocia
+    function imgProducto(pr) {
+        return pr.imagen_url || (RAIZ + '/views/assets/img/Krocia-marca/02-isotipo/krocia-isotipo-64px.png');
+    }
 
     let dtProductos = null;
     let textoFiltroProducto = '';
@@ -165,13 +97,13 @@
             cardsContainer.innerHTML = filtrados.map(function (pr) {
                 return (
                     '<article onclick="abrirDetalleProducto(\'' + pr.id + '\')" class="bg-white rounded-2xl border border-cv-dark/10 p-3.5 shadow-xs flex items-center gap-3.5 active:scale-[0.99] transition cursor-pointer">' +
-                        '<img src="' + pr.imagen_url + '" alt="' + pr.nombre + '" class="w-16 h-16 rounded-xl object-cover border border-cv-dark/10 shrink-0 bg-cv-cream">' +
+                        '<img src="' + escapar(imgProducto(pr)) + '" alt="' + escapar(pr.nombre) + '" class="w-16 h-16 rounded-xl object-cover border border-cv-dark/10 shrink-0 bg-cv-cream">' +
                         '<div class="flex-1 min-w-0">' +
                             '<div class="flex items-center justify-between gap-2">' +
-                                '<h3 class="text-sm font-bold text-cv-dark truncate">' + pr.nombre + '</h3>' +
+                                '<h3 class="text-sm font-bold text-cv-dark truncate">' + escapar(pr.nombre) + '</h3>' +
                                 badgeEstadoProducto(pr.estado) +
                             '</div>' +
-                            '<p class="text-xs text-cv-dark/65 mt-0.5">' + pr.categoria + ' &bull; ' + pr.presentacion + '</p>' +
+                            '<p class="text-xs text-cv-dark/65 mt-0.5">' + escapar(pr.categoria) + ' &bull; ' + escapar(pr.presentacion) + '</p>' +
                             '<div class="mt-2 flex items-center justify-between">' +
                                 '<span class="text-sm font-extrabold text-cv-dark">' + formatLempiras(pr.precio) + '</span>' +
                                 '<span class="text-xs font-bold text-cv-green">Existencia: ' + pr.existencia + '</span>' +
@@ -192,13 +124,13 @@
                 '<tr data-producto-id="' + pr.id + '">' +
                     '<td>' +
                         '<div class="flex items-center gap-2">' +
-                            '<img src="' + pr.imagen_url + '" alt="' + pr.nombre + '" class="w-10 h-10 rounded-lg object-cover border border-cv-dark/10 shrink-0">' +
-                            '<span class="text-xs text-cv-dark/55 max-w-[140px] truncate">' + pr.imagen_url + '</span>' +
+                            '<img src="' + escapar(imgProducto(pr)) + '" alt="' + escapar(pr.nombre) + '" class="w-10 h-10 rounded-lg object-cover border border-cv-dark/10 shrink-0">' +
+                            '<span class="text-xs text-cv-dark/55 max-w-[140px] truncate">' + escapar(pr.imagen_url) + '</span>' +
                         '</div>' +
                     '</td>' +
-                    '<td class="font-bold">' + pr.nombre + '</td>' +
-                    '<td>' + pr.categoria + '</td>' +
-                    '<td>' + pr.presentacion + '</td>' +
+                    '<td class="font-bold">' + escapar(pr.nombre) + '</td>' +
+                    '<td>' + escapar(pr.categoria) + '</td>' +
+                    '<td>' + escapar(pr.presentacion) + '</td>' +
                     '<td class="font-bold">' + formatLempiras(pr.precio) + '</td>' +
                     '<td>' + badgeEstadoProducto(pr.estado) + '</td>' +
                     '<td class="font-extrabold">' + pr.existencia + '</td>' +
@@ -233,7 +165,7 @@
 
     function abrirDetalleProducto(productoId) {
         const pr = productosData.find(function (item) {
-            return item.id === productoId;
+            return String(item.id) === String(productoId);
         });
         if (!pr) return;
 
@@ -242,13 +174,15 @@
 
         detailBody.innerHTML =
             '<div class="flex items-center gap-3.5 p-3 rounded-2xl bg-cv-cream border border-cv-dark/10">' +
-                '<img src="' + pr.imagen_url + '" alt="' + pr.nombre + '" class="w-16 h-16 rounded-xl object-cover border border-cv-dark/10 shrink-0">' +
+                '<img src="' + escapar(imgProducto(pr)) + '" alt="' + escapar(pr.nombre) + '" class="w-16 h-16 rounded-xl object-cover border border-cv-dark/10 shrink-0">' +
                 '<div class="min-w-0">' +
                     '<div class="flex items-center gap-2">' + badgeEstadoProducto(pr.estado) + '</div>' +
-                    '<p class="text-xs text-cv-dark/70 mt-1">' + pr.categoria + ' &bull; ' + pr.presentacion + '</p>' +
+                    '<p class="text-xs text-cv-dark/70 mt-1">' + escapar(pr.categoria) + ' &bull; ' + escapar(pr.presentacion) + '</p>' +
                     '<p class="text-base font-extrabold text-cv-dark mt-0.5">' + formatLempiras(pr.precio) + '</p>' +
                 '</div>' +
             '</div>' +
+            vistasProducto(pr) +
+            (pr.descripcion ? '<p class="text-xs text-cv-dark/75 leading-relaxed">' + escapar(pr.descripcion) + '</p>' : '') +
             '<div class="space-y-2">' +
                 '<p class="text-xs font-bold uppercase tracking-wider text-cv-dark/65">Desglose de inventario</p>' +
                 '<div class="grid grid-cols-2 gap-2.5 text-xs">' +
@@ -266,7 +200,8 @@
             '</div>';
 
         detailFooter.innerHTML =
-            '<button type="button" onclick="abrirModalMovimiento(\'' + pr.id + '\')" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-cv-green hover:bg-cv-dark text-white text-xs font-bold transition cursor-pointer">Registrar movimiento</button>';
+            '<button type="button" onclick="abrirFormularioProducto(\'' + pr.id + '\')" class="px-4 py-2.5 rounded-xl border border-cv-dark/20 text-xs font-bold cursor-pointer">Editar producto</button>' +
+            '<button type="button" onclick="abrirModalMovimiento(\'' + pr.id + '\')" class="px-4 py-2.5 rounded-xl bg-cv-green hover:bg-cv-dark text-white text-xs font-bold transition cursor-pointer">Registrar movimiento</button>';
 
         openDetailPanel();
     }
@@ -276,19 +211,74 @@
         renderProductos();
     });
 
-    document.getElementById('btnNuevoProducto').addEventListener('click', function () {
-        actionModalTitle.textContent = 'Nuevo producto';
+    // Las 4 vistas que muestra la ficha del producto, en este orden
+    const VISTAS_PRODUCTO = ['Frontal', 'Trasera', 'En perspectiva', 'En uso'];
+
+    function vistasProducto(pr) {
+        const hay = (pr.imagenes || []).some(function (u) { return u; });
+        if (!hay) return '';
+        return '<div class="grid grid-cols-4 gap-2">' + VISTAS_PRODUCTO.map(function (nombre, i) {
+            const url = (pr.imagenes || [])[i];
+            return '<figure class="text-center">' +
+                (url
+                    ? '<img src="' + escapar(url) + '" alt="' + escapar(pr.nombre) + ' - ' + nombre.toLowerCase() + '" class="w-full aspect-square rounded-lg object-cover border border-cv-dark/10 bg-cv-cream">'
+                    : '<div class="w-full aspect-square rounded-lg border border-dashed border-cv-dark/25 bg-white"></div>') +
+                '<figcaption class="mt-1 text-[10px] text-cv-dark/65 leading-tight">' + nombre + '</figcaption></figure>';
+        }).join('') + '</div>';
+    }
+
+    // Formulario de "Nuevo producto" (pr = null) y de "Editar producto" (pr = el producto)
+    function abrirFormularioProducto(productoId) {
+        try {
+            construirFormularioProducto(productoId);
+        } catch (e) {
+            console.error(e);
+            showToast('No se pudo abrir el formulario: ' + e.message);
+        }
+    }
+
+    function construirFormularioProducto(productoId) {
+        const pr = productoId == null ? null : productosData.find(function (item) { return String(item.id) === String(productoId); });
+        if (productoId != null && !pr) return;
+        const vistas = (pr && pr.imagenes) || [];
+        const v = function (valor) { return escapar(valor == null ? '' : valor); };
+        const categorias = ['Frutas', 'Verduras', 'Mix'].map(function (c) {
+            return '<option' + (pr && pr.categoria === c ? ' selected' : '') + '>' + c + '</option>';
+        }).join('');
+        const estados = ['DISPONIBLE', 'AGOTADO', 'PROXIMAMENTE', 'OCULTO'].map(function (e) {
+            return '<option value="' + e + '"' + (pr && pr.estado === e ? ' selected' : '') + '>' + e + '</option>';
+        }).join('');
+        const imagenes = VISTAS_PRODUCTO.map(function (nombre, i) {
+            return '<div><label for="fpImagen' + (i + 1) + '" class="block text-xs font-semibold mb-1">Imagen ' + nombre.toLowerCase() + '</label>' +
+                '<input id="fpImagen' + (i + 1) + '" type="url" maxlength="500" placeholder="https://..." value="' + v(vistas[i]) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>';
+        }).join('');
+
+        actionModalTitle.textContent = pr ? 'Editar producto' : 'Nuevo producto';
         actionModalBody.innerHTML =
-            '<form id="formNuevoProducto" class="space-y-3">' +
-                '<div><label class="block text-xs font-semibold mb-1">Nombre</label><input type="text" required placeholder="Ej. Remolacha Deshidratada" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+            '<form id="formProducto" class="space-y-3">' +
+                '<div><label for="fpNombre" class="block text-xs font-semibold mb-1">Nombre</label><input id="fpNombre" type="text" required maxlength="100" placeholder="Ej. Remolacha Deshidratada" value="' + v(pr && pr.nombre) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
                 '<div class="grid grid-cols-2 gap-2.5">' +
-                    '<div><label class="block text-xs font-semibold mb-1">Categoría</label><select class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"><option>Frutas</option><option>Verduras</option><option>Mix</option></select></div>' +
-                    '<div><label class="block text-xs font-semibold mb-1">Presentación</label><input type="text" required placeholder="Ej. Bolsa 70 g" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                    '<div><label for="fpCategoria" class="block text-xs font-semibold mb-1">Categoría</label><select id="fpCategoria" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + categorias + '</select></div>' +
+                    '<div><label for="fpPresentacion" class="block text-xs font-semibold mb-1">Presentación</label><input id="fpPresentacion" type="text" required maxlength="50" placeholder="Ej. Bolsa 70 g" value="' + v(pr && pr.presentacion) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
                 '</div>' +
                 '<div class="grid grid-cols-2 gap-2.5">' +
-                    '<div><label class="block text-xs font-semibold mb-1">Precio (L)</label><input type="number" step="0.01" required placeholder="85.00" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
-                    '<div><label class="block text-xs font-semibold mb-1">Existencia inicial</label><input type="number" required placeholder="25" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm"></div>' +
+                    '<div><label for="fpPrecio" class="block text-xs font-semibold mb-1">Precio (L)</label><input id="fpPrecio" type="number" min="0" step="0.01" required placeholder="85.00" value="' + v(pr && pr.precio) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                    '<div><label for="fpCosto" class="block text-xs font-semibold mb-1">Costo por unidad (L)</label><input id="fpCosto" type="number" min="0" step="0.01" placeholder="45.00" value="' + v(pr && pr.costo) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
                 '</div>' +
+                '<div><label for="fpDescripcion" class="block text-xs font-semibold mb-1">Descripción</label><textarea id="fpDescripcion" rows="2" maxlength="255" placeholder="Texto corto que ve el cliente" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.descripcion) + '</textarea></div>' +
+                '<div><label for="fpIngredientes" class="block text-xs font-semibold mb-1">Ingredientes</label><input id="fpIngredientes" type="text" maxlength="255" placeholder="Ej. Mango 100 %" value="' + v(pr && pr.ingredientes) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                '<fieldset class="space-y-2.5 pt-1"><legend class="text-xs font-bold uppercase tracking-wider text-cv-dark/65 mb-1">Ficha del producto (opcional)</legend>' +
+                '<div><label for="fpDescLarga" class="block text-xs font-semibold mb-1">Descripción larga</label><textarea id="fpDescLarga" rows="3" maxlength="2000" placeholder="Detalle completo para la página del producto" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.ficha && pr.ficha.descripcion_larga) + '</textarea></div>' +
+                '<div><label for="fpSabor" class="block text-xs font-semibold mb-1">Sabor y textura</label><textarea id="fpSabor" rows="2" maxlength="2000" placeholder="Ej. Dulce y crujiente" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.ficha && pr.ficha.sabor_textura) + '</textarea></div>' +
+                '<div><label for="fpUsos" class="block text-xs font-semibold mb-1">Usos sugeridos</label><input id="fpUsos" type="text" maxlength="255" placeholder="Ej. Snack, cereales, repostería" value="' + v(pr && pr.ficha && pr.ficha.usos) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                '<div><label for="fpConservacion" class="block text-xs font-semibold mb-1">Conservación</label><textarea id="fpConservacion" rows="2" maxlength="2000" placeholder="Ej. Lugar fresco y seco, bien cerrado" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + v(pr && pr.ficha && pr.ficha.conservacion) + '</textarea></div>' +
+                '<div><label for="fpVidaUtil" class="block text-xs font-semibold mb-1">Vida útil</label><input id="fpVidaUtil" type="text" maxlength="100" placeholder="Ej. 12 meses" value="' + v(pr && pr.ficha && pr.ficha.vida_util) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                '<div><label for="fpElaboracion" class="block text-xs font-semibold mb-1">Elaboración</label><input id="fpElaboracion" type="text" maxlength="255" placeholder="Ej. Deshidratado a baja temperatura" value="' + v(pr && pr.ficha && pr.ficha.elaboracion) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>' +
+                '</fieldset>' +
+                (pr
+                    ? '<div><label for="fpEstado" class="block text-xs font-semibold mb-1">Estado</label><select id="fpEstado" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white">' + estados + '</select></div>'
+                    : '<div><label for="fpExistencia" class="block text-xs font-semibold mb-1">Existencia inicial</label><input id="fpExistencia" type="number" min="0" step="1" placeholder="25" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>') +
+                '<fieldset class="space-y-2.5 pt-1"><legend class="text-xs font-bold uppercase tracking-wider text-cv-dark/65 mb-1">Imágenes (enlaces, opcionales)</legend>' + imagenes + '</fieldset>' +
                 '<div class="pt-2 flex justify-end gap-2">' +
                     '<button type="button" onclick="closeActionModal()" class="px-3.5 py-2 rounded-xl border border-cv-dark/20 text-xs font-semibold cursor-pointer">Cancelar</button>' +
                     '<button type="submit" class="px-4 py-2 rounded-xl bg-cv-green hover:bg-cv-dark text-white text-xs font-bold cursor-pointer">Guardar</button>' +
@@ -298,45 +288,59 @@
         actionModal.classList.remove('hidden');
         actionModal.classList.add('flex');
 
-        document.getElementById('formNuevoProducto').addEventListener('submit', function (e) {
+        document.getElementById('formProducto').addEventListener('submit', async function (e) {
             e.preventDefault();
-            const inputs = e.target.querySelectorAll('input, select');
-            const nombre = inputs[0].value.trim();
-            const categoria = inputs[1].value;
-            const presentacion = inputs[2].value.trim();
-            const precio = Number(inputs[3].value || 0);
-            const inicial = Number(inputs[4].value || 0);
-
-            const nuevo = {
-                id: 'PRD-0' + (productosData.length + 1),
-                imagen_url: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=300&q=80',
-                nombre: nombre,
-                categoria: categoria,
-                presentacion: presentacion,
-                precio: precio,
-                estado: 'DISPONIBLE',
-                existencia: inicial,
-                desglose: {
-                    inicial: inicial,
-                    entradas: 0,
-                    vendidas: 0,
-                    muestras: 0,
-                    devoluciones: 0,
-                    ajustes: 0,
-                    existencia: inicial
-                }
+            const campo = function (id) { return document.getElementById(id).value.trim(); };
+            const datos = {
+                accion: pr ? 'editar' : 'crear',
+                nombre: campo('fpNombre'),
+                categoria: campo('fpCategoria'),
+                presentacion: campo('fpPresentacion'),
+                precio: campo('fpPrecio'),
+                costo: campo('fpCosto'),
+                descripcion: campo('fpDescripcion'),
+                ingredientes: campo('fpIngredientes'),
+                descripcion_larga: campo('fpDescLarga'),
+                sabor_textura: campo('fpSabor'),
+                usos: campo('fpUsos'),
+                conservacion: campo('fpConservacion'),
+                vida_util: campo('fpVidaUtil'),
+                elaboracion: campo('fpElaboracion'),
+                imagen1: campo('fpImagen1'),
+                imagen2: campo('fpImagen2'),
+                imagen3: campo('fpImagen3'),
+                imagen4: campo('fpImagen4')
             };
-
-            productosData.push(nuevo);
+            if (pr) {
+                datos.id = pr.id;
+                datos.estado = campo('fpEstado');
+            } else {
+                datos.existencia = campo('fpExistencia');
+            }
+            try {
+                await api('productos', datos);
+                await cargarProductos();
+            } catch (err) {
+                showToast(err.message);
+                return;
+            }
             renderProductos();
+            renderGraficas();
             closeActionModal();
-            showToast('Producto "' + nombre + '" agregado al catálogo');
+            if (pr) {
+                abrirDetalleProducto(pr.id);
+            }
+            showToast(pr ? 'Producto "' + datos.nombre + '" actualizado' : 'Producto "' + datos.nombre + '" agregado al catálogo');
         });
+    }
+
+    document.getElementById('btnNuevoProducto').addEventListener('click', function () {
+        abrirFormularioProducto(null);
     });
 
     function abrirModalMovimiento(productoId) {
         const pr = productosData.find(function (item) {
-            return item.id === productoId;
+            return String(item.id) === String(productoId);
         });
         if (!pr) return;
 
@@ -366,24 +370,22 @@
         actionModal.classList.remove('hidden');
         actionModal.classList.add('flex');
 
-        document.getElementById('formMovimiento').addEventListener('submit', function (e) {
+        document.getElementById('formMovimiento').addEventListener('submit', async function (e) {
             e.preventDefault();
-            const tipo = document.getElementById('tipoMov').value;
-            const cant = Number(document.getElementById('cantMov').value || 0);
-
-            if (tipo === 'entradas' || tipo === 'devoluciones') {
-                pr.desglose[tipo] += Math.abs(cant);
-                pr.existencia += Math.abs(cant);
-            } else if (tipo === 'vendidas' || tipo === 'muestras') {
-                pr.desglose[tipo] += Math.abs(cant);
-                pr.existencia -= Math.abs(cant);
-            } else if (tipo === 'ajustes') {
-                pr.desglose.ajustes += cant;
-                pr.existencia += cant;
+            try {
+                await api('productos', {
+                    accion: 'movimiento',
+                    id: pr.id,
+                    tipo: document.getElementById('tipoMov').value,
+                    cantidad: document.getElementById('cantMov').value
+                });
+                await cargarProductos();
+            } catch (err) {
+                showToast(err.message);
+                return;
             }
-
-            pr.desglose.existencia = pr.existencia;
             renderProductos();
+            renderGraficas();
             abrirDetalleProducto(pr.id);
             closeActionModal();
             showToast('Movimiento registrado en ' + pr.nombre);

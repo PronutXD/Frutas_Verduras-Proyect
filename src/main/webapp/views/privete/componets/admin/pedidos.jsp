@@ -65,81 +65,17 @@
 </section>
 
 <script>
-    let pedidosData = [
-        {
-            pedido_id: 'PED-1042',
-            creado_en: '2026-12-05 10:15',
-            cliente: 'Valeria Mendoza',
-            canal: 'WEB',
-            estado: 'PENDIENTE',
-            articulos: 3,
-            total: 255,
-            telefono: '+504 9981-4420',
-            lugar_entrega: 'Barrio El Centro, Juticalpa',
-            detalle_items: [
-                { producto: 'Mango Deshidratado', presentacion: 'Bolsa 80 g', cantidad: 2, precio_unitario: 95, importe: 190, descuento: 10 },
-                { producto: 'Banano Deshidratado', presentacion: 'Bolsa 75 g', cantidad: 1, precio_unitario: 75, importe: 75, descuento: 0 }
-            ]
-        },
-        {
-            pedido_id: 'PED-1041',
-            creado_en: '2026-12-05 09:05',
-            cliente: '',
-            canal: 'FERIA',
-            estado: 'ENTREGADO',
-            articulos: 2,
-            total: 185,
-            telefono: '',
-            lugar_entrega: 'Stand Krocia - Feria',
-            detalle_items: [
-                { producto: 'Piña Deshidratada', presentacion: 'Bolsa 80 g', cantidad: 1, precio_unitario: 90, importe: 90, descuento: 0 },
-                { producto: 'Mix de Frutas', presentacion: 'Bolsa 120 g', cantidad: 1, precio_unitario: 105, importe: 105, descuento: 10 }
-            ]
-        },
-        {
-            pedido_id: 'PED-1040',
-            creado_en: '2026-12-04 16:40',
-            cliente: 'Carlos Rivera',
-            canal: 'WEB',
-            estado: 'PENDIENTE',
-            articulos: 2,
-            total: 200,
-            telefono: '+504 9740-1182',
-            lugar_entrega: 'Coloniaavista / Mercado Juticalpa',
-            detalle_items: [
-                { producto: 'Mix de Frutas', presentacion: 'Bolsa 120 g', cantidad: 2, precio_unitario: 105, importe: 210, descuento: 10 }
-            ]
-        },
-        {
-            pedido_id: 'PED-1039',
-            creado_en: '2026-12-04 11:20',
-            cliente: '',
-            canal: 'FERIA',
-            estado: 'ENTREGADO',
-            articulos: 4,
-            total: 340,
-            telefono: '',
-            lugar_entrega: 'Stand Krocia - Feria',
-            detalle_items: [
-                { producto: 'Mango Deshidratado', presentacion: 'Bolsa 80 g', cantidad: 2, precio_unitario: 95, importe: 190, descuento: 0 },
-                { producto: 'Piña Deshidratada', presentacion: 'Bolsa 80 g', cantidad: 2, precio_unitario: 90, importe: 180, descuento: 30 }
-            ]
-        },
-        {
-            pedido_id: 'PED-1038',
-            creado_en: '2026-12-03 15:10',
-            cliente: 'Sofía Castellanos',
-            canal: 'WEB',
-            estado: 'CANCELADO',
-            articulos: 1,
-            total: 95,
-            telefono: '+504 8812-9034',
-            lugar_entrega: 'Residencial Las Flores, Juticalpa',
-            detalle_items: [
-                { producto: 'Mango Deshidratado', presentacion: 'Bolsa 80 g', cantidad: 1, precio_unitario: 95, importe: 95, descuento: 0 }
-            ]
-        }
-    ];
+    let pedidosData = [];
+
+    // El servidor manda el id numérico; en pantalla se ve como PED-n.
+    async function cargarPedidos() {
+        const filas = await api('pedidos');
+        pedidosData = filas.map(function (p) {
+            p.numero = p.pedido_id;
+            p.pedido_id = 'PED-' + p.numero;
+            return p;
+        });
+    }
 
     let dtPedidos = null;
     let estadoFiltroPedido = 'TODOS';
@@ -175,7 +111,7 @@
                             '<span class="text-sm font-extrabold text-cv-dark">' + p.pedido_id + '</span>' +
                             badgeEstadoPedido(p.estado) +
                         '</div>' +
-                        '<div class="text-sm font-semibold text-cv-dark">' + nombreClienteVisible(p.cliente) + '</div>' +
+                        '<div class="text-sm font-semibold text-cv-dark">' + escapar(nombreClienteVisible(p.cliente)) + '</div>' +
                         '<div class="flex items-center justify-between text-xs text-cv-dark/65">' +
                             '<span>' + p.canal + ' &bull; ' + p.creado_en + '</span>' +
                             '<span>' + p.articulos + ' art.</span>' +
@@ -199,7 +135,7 @@
                 '<tr data-pedido-id="' + p.pedido_id + '">' +
                     '<td class="font-bold">' + p.pedido_id + '</td>' +
                     '<td class="text-cv-dark/75">' + p.creado_en + '</td>' +
-                    '<td class="font-semibold">' + nombreClienteVisible(p.cliente) + '</td>' +
+                    '<td class="font-semibold">' + escapar(nombreClienteVisible(p.cliente)) + '</td>' +
                     '<td>' + p.canal + '</td>' +
                     '<td>' + badgeEstadoPedido(p.estado) + '</td>' +
                     '<td>' + p.articulos + '</td>' +
@@ -245,15 +181,14 @@
             return (
                 '<div class="p-3 rounded-xl bg-cv-cream border border-cv-dark/10 space-y-1">' +
                     '<div class="flex items-center justify-between font-bold text-cv-dark text-xs sm:text-sm">' +
-                        '<span>' + it.producto + '</span>' +
+                        '<span>' + escapar(it.producto) + '</span>' +
                         '<span>' + formatLempiras(it.importe) + '</span>' +
                     '</div>' +
                     '<div class="text-xs text-cv-dark/70">' +
-                        'Presentación: <strong>' + it.presentacion + '</strong> &bull; Cantidad: <strong>' + it.cantidad + '</strong>' +
+                        'Presentación: <strong>' + escapar(it.presentacion) + '</strong> &bull; Cantidad: <strong>' + it.cantidad + '</strong>' +
                     '</div>' +
                     '<div class="text-xs text-cv-dark/70 flex items-center justify-between">' +
                         '<span>Precio unitario: ' + formatLempiras(it.precio_unitario) + '</span>' +
-                        '<span>Descuento: ' + formatLempiras(it.descuento) + '</span>' +
                     '</div>' +
                 '</div>'
             );
@@ -268,14 +203,17 @@
                 badgeEstadoPedido(pedido.estado) +
             '</div>' +
             '<div class="p-3.5 rounded-2xl bg-white border border-cv-dark/10 space-y-2">' +
-                '<div class="flex justify-between gap-2"><span class="text-cv-dark/65">Cliente:</span><span class="font-bold text-right">' + nombreClienteVisible(pedido.cliente) + '</span></div>' +
-                '<div class="flex justify-between gap-2"><span class="text-cv-dark/65">Teléfono:</span><span class="font-semibold text-right">' + telefonoTexto + '</span></div>' +
-                '<div class="flex justify-between gap-2"><span class="text-cv-dark/65">Lugar de entrega:</span><span class="font-semibold text-right">' + entregaTexto + '</span></div>' +
+                '<div class="flex justify-between gap-2"><span class="text-cv-dark/65">Cliente:</span><span class="font-bold text-right">' + escapar(nombreClienteVisible(pedido.cliente)) + '</span></div>' +
+                '<div class="flex justify-between gap-2"><span class="text-cv-dark/65">Teléfono:</span><span class="font-semibold text-right">' + escapar(telefonoTexto) + '</span></div>' +
+                '<div class="flex justify-between gap-2"><span class="text-cv-dark/65">Lugar de entrega:</span><span class="font-semibold text-right">' + escapar(entregaTexto) + '</span></div>' +
             '</div>' +
             '<div class="space-y-2">' +
                 '<p class="text-xs font-bold uppercase tracking-wider text-cv-dark/65">Artículos del pedido</p>' +
                 itemsHtml +
             '</div>' +
+            (Number(pedido.descuento) > 0
+                ? '<div class="flex justify-between px-1 text-xs text-cv-dark/70"><span>Descuento del pedido</span><span>- ' + formatLempiras(pedido.descuento) + '</span></div>'
+                : '') +
             '<div class="p-3.5 rounded-2xl bg-cv-cream border border-cv-dark/12 flex items-center justify-between">' +
                 '<span class="font-bold text-cv-dark">Total del pedido</span>' +
                 '<span class="text-lg font-extrabold text-cv-dark">' + formatLempiras(pedido.total) + '</span>' +
@@ -300,14 +238,21 @@
         openDetailPanel();
     }
 
-    function cambiarEstadoPedido(pedidoId, nuevoEstado) {
-        pedidosData = pedidosData.map(function (p) {
-            if (p.pedido_id === pedidoId) {
-                p.estado = nuevoEstado;
-            }
-            return p;
-        });
+    async function cambiarEstadoPedido(pedidoId, nuevoEstado) {
+        const pedido = pedidosData.find(function (p) { return p.pedido_id === pedidoId; });
+        if (!pedido) return;
+        try {
+            await api('pedidos', { id: pedido.numero, estado: nuevoEstado });
+            // Entregar un pedido descuenta existencias y cambia el resumen, así que se vuelve a pedir todo
+            await Promise.all([cargarPedidos(), cargarProductos(), cargarResumen()]);
+        } catch (e) {
+            showToast(e.message);
+            return;
+        }
         renderPedidos();
+        renderProductos();
+        renderResumen();
+        renderGraficas();
         abrirDetallePedido(pedidoId);
         showToast('Pedido ' + pedidoId + ' marcado como ' + nuevoEstado);
     }

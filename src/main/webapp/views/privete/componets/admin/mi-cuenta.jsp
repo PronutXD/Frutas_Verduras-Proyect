@@ -18,7 +18,11 @@
 </section>
 
 <script>
-    const miCuenta = { id: 1, nombre: 'Administrador de ejemplo', correo: 'admin@ejemplo.com', telefono: '+504 0000-0000' };
+    let miCuenta = { id: 0, nombre: '', correo: '', telefono: '' };
+
+    async function cargarCuenta() {
+        miCuenta = await api('cuenta');
+    }
 
     function renderCuenta() {
         document.getElementById('cuentaNombre').textContent = miCuenta.nombre;
@@ -26,13 +30,29 @@
         document.getElementById('cuentaTelefono').textContent = miCuenta.telefono;
     }
 
-    document.getElementById('formPassword').addEventListener('submit', function (e) {
+    document.getElementById('formPassword').addEventListener('submit', async function (e) {
         e.preventDefault();
-        e.target.reset();
-        showToast('Contraseña actualizada (simulación)');
+        const formulario = e.target;
+        try {
+            await api('cuenta', {
+                actual: document.getElementById('passActual').value,
+                nueva: document.getElementById('passNueva').value
+            });
+        } catch (err) {
+            showToast(err.message);
+            return;
+        }
+        formulario.reset();
+        showToast('Contraseña actualizada');
     });
 
-    document.getElementById('btnCerrarSesion').addEventListener('click', function () {
-        showToast('Sesión cerrada (simulación)');
+    document.getElementById('btnCerrarSesion').addEventListener('click', async function () {
+        try {
+            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({ tipo: 'LIMPIAR_PAGINAS' });
+            }
+            await fetch(RAIZ + '/salir', { method: 'POST', credentials: 'same-origin' });
+        } catch (err) { /* de todos modos se sale de la pantalla */ }
+        location.href = RAIZ + '/catalogo';
     });
 </script>
