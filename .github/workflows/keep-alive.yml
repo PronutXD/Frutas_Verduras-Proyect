@@ -1,0 +1,39 @@
+# Mantiene despierta la página en Render (plan gratuito) durante la feria y la defensa del 12-dic-2026.
+# Visita /catalogo cada 10 minutos entre las 8:00 y las 18:00 (hora de Honduras, UTC-6).
+# Fuera de esa fecha no hace nada; se puede borrar este archivo después del evento.
+name: Keep alive Render
+
+on:
+  schedule:
+    # 14:00-23:59 UTC = 8:00-17:59 Honduras, y 00:00 UTC = 18:00 Honduras. Los cron de GitHub pueden atrasarse unos minutos.
+    - cron: '*/10 14-23 * * *'
+    - cron: '0 0 * * *'
+  workflow_dispatch:   # permite lanzarlo a mano desde la pestaña Actions para probarlo
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Visitar el catálogo
+        env:
+          URL: https://frutas-verduras-proyect.onrender.com/catalogo
+          FECHA_EVENTO: '2026-12-12'
+        run: |
+          hoy=$(TZ=America/Tegucigalpa date +%F)
+          ahora=$(TZ=America/Tegucigalpa date +%H:%M)
+          # Solo el día del evento (o si se lanza a mano desde Actions).
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$hoy" != "$FECHA_EVENTO" ]; then
+            echo "Hoy es $hoy: fuera del día del evento ($FECHA_EVENTO). No se hace nada."
+            exit 0
+          fi
+          echo "Visitando $URL a las $ahora (Honduras)"
+          # La primera visita tras dormirse puede tardar ~1 minuto: se espera hasta 2 y se reintenta.
+          codigo=$(curl -sS -o /dev/null -L --max-time 120 --retry 2 --retry-delay 15 -w '%{http_code}' "$URL" || echo "error")
+          echo "Respuesta: $codigo"
+          case "$codigo" in
+            2*|3*) echo "Página despierta." ;;
+            *) echo "::warning::La página respondió '$codigo'. Revisa Render."; ;;
+          esac
