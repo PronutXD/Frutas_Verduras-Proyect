@@ -218,7 +218,7 @@
         const hay = (pr.imagenes || []).some(function (u) { return u; });
         if (!hay) return '';
         return '<div class="grid grid-cols-4 gap-2">' + VISTAS_PRODUCTO.map(function (nombre, i) {
-            const url = pr.imagenes[i];
+            const url = (pr.imagenes || [])[i];
             return '<figure class="text-center">' +
                 (url
                     ? '<img src="' + escapar(url) + '" alt="' + escapar(pr.nombre) + ' - ' + nombre.toLowerCase() + '" class="w-full aspect-square rounded-lg object-cover border border-cv-dark/10 bg-cv-cream">'
@@ -229,8 +229,18 @@
 
     // Formulario de "Nuevo producto" (pr = null) y de "Editar producto" (pr = el producto)
     function abrirFormularioProducto(productoId) {
+        try {
+            construirFormularioProducto(productoId);
+        } catch (e) {
+            console.error(e);
+            showToast('No se pudo abrir el formulario: ' + e.message);
+        }
+    }
+
+    function construirFormularioProducto(productoId) {
         const pr = productoId == null ? null : productosData.find(function (item) { return String(item.id) === String(productoId); });
         if (productoId != null && !pr) return;
+        const vistas = (pr && pr.imagenes) || [];
         const v = function (valor) { return escapar(valor == null ? '' : valor); };
         const categorias = ['Frutas', 'Verduras', 'Mix'].map(function (c) {
             return '<option' + (pr && pr.categoria === c ? ' selected' : '') + '>' + c + '</option>';
@@ -240,7 +250,7 @@
         }).join('');
         const imagenes = VISTAS_PRODUCTO.map(function (nombre, i) {
             return '<div><label for="fpImagen' + (i + 1) + '" class="block text-xs font-semibold mb-1">Imagen ' + nombre.toLowerCase() + '</label>' +
-                '<input id="fpImagen' + (i + 1) + '" type="url" maxlength="500" placeholder="https://..." value="' + v(pr && pr.imagenes[i]) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>';
+                '<input id="fpImagen' + (i + 1) + '" type="url" maxlength="500" placeholder="https://..." value="' + v(vistas[i]) + '" class="w-full px-3 py-2 rounded-xl border border-cv-dark/20 text-xs sm:text-sm bg-white"></div>';
         }).join('');
 
         actionModalTitle.textContent = pr ? 'Editar producto' : 'Nuevo producto';
