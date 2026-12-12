@@ -277,6 +277,15 @@
             renderGraficas();
         }
         document.addEventListener('DOMContentLoaded', iniciar);
+
+        // Si el navegador restaura la página desde su memoria (botón "atrás"), se vuelve a pedir al
+        // servidor: sin sesión de administrador lo manda al inicio de sesión.
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) {
+                document.body.style.visibility = 'hidden';
+                window.location.reload();
+            }
+        });
     </script>
 
     <%@include file="componets/chatbot-admin.jsp" %>

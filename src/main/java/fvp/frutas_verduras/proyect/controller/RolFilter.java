@@ -31,6 +31,10 @@ public class RolFilter implements Filter {
 
         // 1. Zona privada: solo sesión activa y rol ADMIN
         if (path.startsWith("/views/privete/")) {
+            // Que el navegador no guarde la página: así el botón "atrás" no la muestra tras cerrar sesión.
+            response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+            response.setHeader("Pragma", "no-cache");
+            response.setDateHeader("Expires", 0);
             if (u == null) {
                 response.sendRedirect(request.getContextPath() + "/login");
                 return;
