@@ -39,19 +39,13 @@
 
 <script>
 (function () {
-    // PREGUNTAS FRECUENTES. Luego se cargan desde la tabla crispa.pregunta_frecuente (fetch a un servlet).
-    const faq = [
-        { p: '¿Cómo hago un pedido?', k: ['pedid', 'pedir', 'comprar', 'ordenar'], r: 'Elige tus productos, agrégalos al carrito, inicia sesión e indica tu teléfono y lugar de entrega. Nosotros te contactamos para coordinar.' },
-        { p: '¿Cómo se paga?', k: ['pag', 'tarjeta', 'efectivo', 'precio', 'cuesta', 'costo'], r: 'El pago es contra entrega: pagas al recibir tu pedido. No hay pagos en línea.' },
-        { p: '¿Hacen entregas?', k: ['entreg', 'envio', 'domicilio', 'llevan'], r: 'Sí, coordinamos la entrega contigo por teléfono o WhatsApp una vez recibido tu pedido.' },
-        { p: '¿Cuánto dura el producto?', k: ['dura', 'vence', 'vida', 'caducidad', 'conserv'], r: 'Bien cerrado y en lugar fresco y seco, dura hasta 6 meses. Una vez abierto, ciérralo bien y consúmelo pronto.' },
-        { p: '¿Necesito una cuenta?', k: ['cuenta', 'registr', 'sesion'], r: 'Sí, para hacer un pedido necesitas una cuenta, así podemos contactarte y guardar tu historial.' },
-        { p: '¿Dónde descargo mi comprobante?', k: ['comprobante', 'factura', 'pdf', 'recibo'], r: 'En tu perfil, en "Mis pedidos". Es un comprobante de pedido, no una factura fiscal.' }
-    ];
+    // Las preguntas frecuentes viven en la tabla crispa.pregunta_frecuente: /chat/preguntas trae los botones
+    // y /chat/cliente responde (por id, o buscando la pregunta que más se parece a lo escrito).
+    const RAIZ_CB = '${pageContext.request.contextPath}';
+    const SIN_CONEXION = 'No pude consultar la información ahora. Intenta de nuevo o escríbenos por WhatsApp.';
     const msgs = document.getElementById('cbClienteMsgs'), panel = document.getElementById('cbClientePanel');
     const abrir = document.getElementById('cbClienteAbrir'), texto = document.getElementById('cbClienteTexto');
 
-    function norm(t) { return t.toLowerCase().normalize('NFD').replace(/[?-?]/g, ''); }
     function burbuja(quien, contenido) {
         const d = document.createElement('div');
         d.className = quien === 'yo' ? 'flex justify-end' : 'flex';
@@ -60,20 +54,18 @@
         if (typeof contenido === 'string') b.textContent = contenido; else b.appendChild(contenido);
         d.appendChild(b); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
     }
-    function responder(q) {
-        const n = norm(q);
-        const hit = faq.find(function (f) { return f.k.some(function (k) { return n.indexOf(k) !== -1; }); });
-        return hit ? hit.r : 'No tengo esa respuesta todavía. Escríbenos por WhatsApp y te ayudamos personalmente.';
-    }
-    function preguntar(q) {
+    function preguntar(q, id) {
         q = q.trim(); if (!q) return;
         burbuja('yo', q);
         const pensando = document.createElement('span');
         pensando.className = 'inline-flex gap-1 py-1';
         pensando.innerHTML = '<i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i>';
         const fila = burbuja('bot', pensando);
-        // AQUÍ: fetch(contexto + '/api/chat/cliente?q=' + encodeURIComponent(q)) y mostrar la respuesta del servidor.
-        setTimeout(function () { fila.remove(); burbuja('bot', responder(q)); }, 600);
+        const url = RAIZ_CB + '/chat/cliente?' + (id ? 'id=' + id : 'q=' + encodeURIComponent(q.slice(0, 200)));
+        fetch(url, { credentials: 'same-origin' })
+            .then(function (res) { return res.json().then(function (d) { if (!res.ok) { throw new Error(d.error || SIN_CONEXION); } return d; }); })
+            .then(function (d) { fila.remove(); burbuja('bot', d.texto); })
+            .catch(function (err) { fila.remove(); burbuja('bot', err.message || SIN_CONEXION); });
     }
     function abrirPanel(v) {
         panel.hidden = !v; abrir.hidden = v;
@@ -82,13 +74,18 @@
     }
 
     const chips = document.getElementById('cbClienteChips');
-    faq.slice(0, 4).forEach(function (f) {
-        const b = document.createElement('button');
-        b.type = 'button'; b.textContent = f.p;
-        b.className = 'shrink-0 min-h-10 px-3 rounded-full bg-white border border-cv-dark/20 text-xs font-semibold cursor-pointer whitespace-nowrap';
-        b.addEventListener('click', function () { preguntar(f.p); });
-        chips.appendChild(b);
-    });
+    fetch(RAIZ_CB + '/chat/preguntas', { credentials: 'same-origin' })
+        .then(function (res) { return res.ok ? res.json() : []; })
+        .then(function (lista) {
+            lista.slice(0, 5).forEach(function (f) {
+                const b = document.createElement('button');
+                b.type = 'button'; b.textContent = f.pregunta;
+                b.className = 'shrink-0 min-h-10 px-3 rounded-full bg-white border border-cv-dark/20 text-xs font-semibold cursor-pointer whitespace-nowrap';
+                b.addEventListener('click', function () { preguntar(f.pregunta, f.id); });
+                chips.appendChild(b);
+            });
+        })
+        .catch(function () { /* sin botones: el cliente aún puede escribir */ });
     burbuja('bot', '¡Hola! Soy el asistente de Krocia. Pregúntame sobre pedidos, pagos, entregas o nuestros productos.');
 
     abrir.addEventListener('click', function () { abrirPanel(true); });

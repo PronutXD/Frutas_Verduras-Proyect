@@ -39,27 +39,22 @@
 
 <script>
 (function () {
-    // CONSULTAS DE EJEMPLO con datos ficticios. En el servidor, cada "intención" ejecuta una consulta
-    // SQL fija (sobre las vistas) y devuelve este mismo formato: { texto, cifra, detalle, progreso }.
-    const L = function (n) { return 'L ' + n.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+    // Cada chip es una consulta que responde el servidor (/admin/chatbot) con datos reales de la base:
+    // { texto, cifra, detalle, progreso? }. Lo escrito se interpreta allá por palabras clave.
+    const RAIZ_CB = '${pageContext.request.contextPath}';
     const consultas = [
-        { chip: 'Ventas de hoy', k: ['hoy', 'ventas de hoy', 'vendi'],
-          datos: function () { return { texto: 'Hoy llevas 6 pedidos entregados.', cifra: L(1240), detalle: '2 pedidos pendientes por L 480.00' }; } },
-        { chip: 'Pérdida del mes', k: ['perdida', 'merma', 'desperdicio', 'mercancia'],
-          datos: function () { return { texto: 'Este mes se registraron mermas por:', cifra: L(310), detalle: '12 unidades ? 3.1% del inventario del mes' }; } },
-        { chip: 'Recuperar inventario', k: ['falta', 'cubrir', 'recuperar', 'inventario', 'invers'],
-          datos: function () { return { texto: 'El inventario costó L 8,500.00 y llevas L 5,120.00 vendidos.', cifra: L(3380), detalle: 'Faltan ~ 28 ventas al promedio de L 120 por pedido', progreso: 60 }; } },
-        { chip: 'Más vendido', k: ['mas vendido', 'popular', 'top'],
-          datos: function () { return { texto: 'El producto más vendido del mes es Mix tropical.', cifra: '42 uds', detalle: 'Generó L 3,360.00 en ventas' }; } },
-        { chip: 'Ganancia del mes', k: ['ganancia', 'utilidad', 'beneficio'],
-          datos: function () { return { texto: 'Ganancia del mes (ventas ? costos ? gastos):', cifra: L(2150), detalle: 'Ventas L 7,900 ? Costos L 4,300 ? Gastos L 1,450' }; } },
-        { chip: 'Stock bajo', k: ['stock', 'agot', 'queda'],
-          datos: function () { return { texto: '2 productos con stock bajo.', cifra: '2', detalle: 'Mango deshidratado (4 uds) ? Chips de verduras (6 uds)' }; } }
+        { chip: 'Ventas de hoy', q: 'ventas de hoy' },
+        { chip: 'Ganancia del mes', q: 'ganancia del mes' },
+        { chip: 'Pedidos pendientes', q: 'pedidos pendientes' },
+        { chip: 'Stock bajo', q: 'stock bajo' },
+        { chip: 'Más vendido', q: 'producto más vendido' },
+        { chip: 'Pérdidas del mes', q: 'pérdidas del mes' },
+        { chip: 'Recuperar inventario', q: 'cuánto falta para recuperar el inventario' },
+        { chip: 'Ventas del mes', q: 'ventas del mes' }
     ];
     const msgs = document.getElementById('cbAdminMsgs'), panel = document.getElementById('cbAdminPanel');
     const abrir = document.getElementById('cbAdminAbrir'), texto = document.getElementById('cbAdminTexto');
 
-    function norm(t) { return t.toLowerCase().normalize('NFD').replace(/[?-?]/g, ''); }
     function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
     function fila(quien, nodo) {
         const f = el('div', quien === 'yo' ? 'flex justify-end' : 'flex');
@@ -70,15 +65,14 @@
     function tarjeta(d) {
         const c = el('div', 'space-y-2');
         c.appendChild(el('p', 'text-cv-dark/80', d.texto));
-        c.appendChild(el('p', 'text-3xl font-extrabold text-cv-dark', d.cifra));
+        if (d.cifra) { c.appendChild(el('p', 'text-3xl font-extrabold text-cv-dark', d.cifra)); }
         if (d.progreso !== undefined) {
             const barra = el('div', 'h-2.5 rounded-full bg-cv-dark/10 overflow-hidden');
             const r = el('div', 'h-full rounded-full bg-cv-green'); r.style.width = d.progreso + '%';
             barra.appendChild(r); c.appendChild(barra);
             c.appendChild(el('p', 'text-xs font-semibold', d.progreso + '% del inventario recuperado'));
         }
-        c.appendChild(el('p', 'text-xs text-cv-dark/70', d.detalle));
-        c.appendChild(el('p', 'text-[10px] text-cv-dark/50 pt-1', 'Datos de ejemplo'));
+        if (d.detalle) { c.appendChild(el('p', 'text-xs text-cv-dark/70', d.detalle)); }
         return c;
     }
     function consultar(q) {
@@ -87,14 +81,16 @@
         const pensando = el('div', 'inline-flex gap-1 py-1');
         pensando.innerHTML = '<i class="cba-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cba-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cba-punto w-2 h-2 rounded-full bg-cv-dark"></i>';
         const f = fila('bot', pensando);
-        // AQUÍ: fetch(contexto + '/api/chat/admin?q=' + encodeURIComponent(q)) -> { texto, cifra, detalle, progreso }
-        const n = norm(q);
-        const c = consultas.find(function (x) { return x.k.some(function (k) { return n.indexOf(k) !== -1; }); });
-        setTimeout(function () {
-            f.remove();
-            if (c) fila('bot', tarjeta(c.datos()));
-            else fila('bot', el('div', '', 'No entendí esa consulta. Prueba con ventas, pérdidas, ganancias, stock o recuperación del inventario.'));
-        }, 700);
+        fetch(RAIZ_CB + '/admin/chatbot?q=' + encodeURIComponent(q), { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })
+            .then(function (res) {
+                if (res.status === 401) { window.location.href = RAIZ_CB + '/login'; throw new Error('Tu sesión terminó.'); }
+                return res.json().then(function (d) {
+                    if (!res.ok) { throw new Error(d.error || 'No se pudo consultar.'); }
+                    return d;
+                });
+            })
+            .then(function (d) { f.remove(); fila('bot', tarjeta(d)); })
+            .catch(function (err) { f.remove(); fila('bot', el('div', '', err.message || 'No se pudo consultar. Intenta de nuevo.')); });
     }
     function abrirPanel(v) {
         panel.hidden = !v; abrir.hidden = v;
@@ -103,13 +99,13 @@
     }
 
     const chips = document.getElementById('cbAdminChips');
-    consultas.slice(0, 4).forEach(function (c) {
+    consultas.slice(0, 6).forEach(function (c) {
         const b = el('button', 'min-h-10 px-2 rounded-xl bg-cv-cream border border-cv-dark/20 text-xs font-semibold cursor-pointer', c.chip);
         b.type = 'button';
-        b.addEventListener('click', function () { consultar(c.k[0]); });
+        b.addEventListener('click', function () { consultar(c.q); });
         chips.appendChild(b);
     });
-    fila('bot', el('div', '', 'Hola, pregúntame por tus ventas, gastos, mermas o inventario. Por ejemplo: "¿cuánto falta para cubrir el inventario?"'));
+    fila('bot', el('div', '', 'Hola, pregúntame por tus ventas, ganancias, pérdidas, stock o pedidos pendientes. Respondo con los datos reales de tu negocio.'));
 
     abrir.addEventListener('click', function () { abrirPanel(true); });
     document.getElementById('cbAdminCerrar').addEventListener('click', function () { abrirPanel(false); });

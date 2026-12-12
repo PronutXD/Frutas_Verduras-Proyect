@@ -18,7 +18,7 @@
 'use strict';
 
 // Cambia este número cada vez que modifiques este archivo o quieras forzar que se renueven las copias guardadas.
-const VERSION = 'v2';
+const VERSION = 'v3';
 
 const CACHE_BASE = 'krocia-base-' + VERSION;
 const CACHE_PAGINAS = 'krocia-paginas-' + VERSION;
@@ -56,7 +56,7 @@ function esPaginaGuardable(ruta) {
 const SOLO_RED = [
     'views/privete/', 'views/private/',
     'resources/', 'api/', 'admin/',
-    'login', 'logout', 'salir', 'registro', 'carrito', 'pedido', 'resena', 'comprobante', 'chatbot'
+    'login', 'logout', 'salir', 'registro', 'carrito', 'pedido', 'resena', 'comprobante', 'chatbot', 'chat/'
 ];
 
 // Servidores externos que usa la tienda y cuyas respuestas se pueden guardar.
