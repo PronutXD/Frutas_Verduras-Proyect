@@ -6,7 +6,7 @@
     aria-label="Panel de detalle"
     class="fixed z-50 bg-white border-cv-dark/15 shadow-2xl transition-transform duration-200
            inset-x-0 bottom-0 max-h-[88vh] rounded-t-3xl border-t translate-y-full
-           md:inset-y-0 md:right-0 md:left-auto md:bottom-auto md:max-h-none md:w-[440px] md:rounded-none md:rounded-l-2xl md:border-t-0 md:border-l md:translate-y-0 md:translate-x-full flex flex-col">
+           md:top-0 md:bottom-0 md:h-dvh md:right-0 md:left-auto md:max-h-none md:w-[440px] md:rounded-none md:rounded-l-2xl md:border-t-0 md:border-l md:translate-y-0 md:translate-x-full flex flex-col">
 
     <!-- Cabecera del panel -->
     <div class="px-5 py-4 border-b border-cv-dark/10 flex items-center justify-between gap-3 shrink-0">
@@ -25,7 +25,7 @@
     </div>
 
     <!-- Contenido dinámico del detalle -->
-    <div id="detailBody" class="p-5 overflow-y-auto flex-1 space-y-4 text-sm"></div>
+    <div id="detailBody" class="p-5 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-4 text-sm"></div>
 
     <!-- Pie de acciones dinámicas -->
     <div id="detailFooter" class="px-5 py-3.5 border-t border-cv-dark/10 bg-cv-cream/60 flex flex-wrap items-center justify-end gap-2 shrink-0"></div>
