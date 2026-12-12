@@ -23,6 +23,12 @@
         }
         #resumen[hidden], #barra[hidden], #fondo[hidden] { display: none !important; }
     </style>
+    <%-- El botón del chatbot sube para no tapar la barra inferior (Continuar); sin barra o en escritorio vuelve abajo. --%>
+    <style>
+        :root { --chat-bottom: 5.5rem; }
+        :root.sin-barra { --chat-bottom: 1rem; }
+        @media (min-width: 1024px) { :root { --chat-bottom: 1rem; } }
+    </style>
 </head>
 <body class="bg-cv-cream text-cv-dark font-sans antialiased min-h-screen">
 
@@ -101,6 +107,7 @@
             const sinResumen = id === 'vacio' || id === 'pasoListo';
             document.getElementById('resumen').hidden = sinResumen;
             document.getElementById('barra').hidden = sinResumen;
+            document.documentElement.classList.toggle('sin-barra', sinResumen);
             document.getElementById('barraBtn').textContent = paso === 1 ? 'Continuar' : 'Confirmar pedido';
             cerrarResumen();
             window.scrollTo(0, 0);
@@ -133,7 +140,9 @@
                     '</div></li>';
             }).join('');
             document.getElementById('lineas').innerHTML = carrito.map(function (p) {
-                return '<li class="flex items-center gap-3"><div class="w-12 h-12 shrink-0 rounded-lg bg-cv-cream border border-dashed border-cv-dark/25"></div>' +
+                return '<li class="flex items-center gap-3">' +
+                    (p.imagen ? '<img referrerpolicy="no-referrer" src="' + esc(p.imagen) + '" alt="" class="w-12 h-12 shrink-0 rounded-lg object-cover border border-cv-dark/10">'
+                              : '<div class="w-12 h-12 shrink-0 rounded-lg bg-cv-cream border border-dashed border-cv-dark/25"></div>') +
                     '<div class="min-w-0 flex-1"><p class="font-semibold leading-tight">' + esc(p.nombre) + '</p><p class="text-xs text-cv-dark/70">' + esc(p.presentacion) + ' &times; ' + p.cantidad + '</p></div><span class="font-semibold">' +
                     lempiras(p.precio === null ? null : p.precio * p.cantidad) + '</span></li>';
             }).join('');
