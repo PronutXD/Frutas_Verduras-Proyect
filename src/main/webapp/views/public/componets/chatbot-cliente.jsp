@@ -27,24 +27,25 @@
 
         <div id="cbClienteMsgs" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
 
-        <div id="cbClienteChips" class="px-4 pb-2 flex gap-2 overflow-x-auto shrink-0"></div>
-
-        <form id="cbClienteForm" class="p-3 border-t border-cv-dark/10 bg-white flex gap-2 shrink-0">
-            <input id="cbClienteTexto" type="text" maxlength="200" autocomplete="off" placeholder="Escribe tu pregunta..." aria-label="Tu pregunta"
-                   class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-cv-dark/20 text-base">
-            <button type="submit" class="min-h-12 px-4 rounded-xl bg-cv-dark hover:bg-cv-green text-white text-sm font-bold cursor-pointer">Enviar</button>
-        </form>
+        <div class="shrink-0 border-t border-cv-dark/10 bg-white p-3 max-h-[45%] overflow-y-auto">
+            <p class="text-xs font-bold text-cv-dark/70 mb-2">Elige tu pregunta</p>
+            <div id="cbClienteChips" class="flex flex-col gap-2"></div>
+        </div>
     </section>
 </div>
 
 <script>
 (function () {
-    // Las preguntas frecuentes viven en la tabla crispa.pregunta_frecuente: /chat/preguntas trae los botones
-    // y /chat/cliente responde (por id, o buscando la pregunta que más se parece a lo escrito).
+    // El cliente solo elige entre preguntas predefinidas (tabla crispa.pregunta_frecuente): /chat/preguntas trae
+    // la lista y /chat/cliente?id=N la respuesta. La última opción lo manda al soporte de las redes sociales.
     const RAIZ_CB = '${pageContext.request.contextPath}';
-    const SIN_CONEXION = 'No pude consultar la información ahora. Intenta de nuevo o escríbenos por WhatsApp.';
+    const SIN_CONEXION = 'No pude consultar la información ahora. Intenta de nuevo en unos minutos o escríbenos por nuestras redes sociales.';
+    const REDES = [
+        { nombre: 'Facebook', url: 'https://www.facebook.com/share/1LrR8QXyQy/?mibextid=wwXIfr' },
+        { nombre: 'Instagram', url: 'https://www.instagram.com/krocia1' }
+    ];
     const msgs = document.getElementById('cbClienteMsgs'), panel = document.getElementById('cbClientePanel');
-    const abrir = document.getElementById('cbClienteAbrir'), texto = document.getElementById('cbClienteTexto');
+    const abrir = document.getElementById('cbClienteAbrir'), chips = document.getElementById('cbClienteChips');
 
     function burbuja(quien, contenido) {
         const d = document.createElement('div');
@@ -54,44 +55,65 @@
         if (typeof contenido === 'string') b.textContent = contenido; else b.appendChild(contenido);
         d.appendChild(b); msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
     }
-    function preguntar(q, id) {
-        q = q.trim(); if (!q) return;
-        burbuja('yo', q);
-        const pensando = document.createElement('span');
-        pensando.className = 'inline-flex gap-1 py-1';
-        pensando.innerHTML = '<i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i>';
-        const fila = burbuja('bot', pensando);
-        const url = RAIZ_CB + '/chat/cliente?' + (id ? 'id=' + id : 'q=' + encodeURIComponent(q.slice(0, 200)));
-        fetch(url, { credentials: 'same-origin' })
+    function puntos() {
+        const s = document.createElement('span');
+        s.className = 'inline-flex gap-1 py-1';
+        s.innerHTML = '<i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i><i class="cb-punto w-2 h-2 rounded-full bg-cv-dark"></i>';
+        return s;
+    }
+    function preguntar(texto, id) {
+        burbuja('yo', texto);
+        const fila = burbuja('bot', puntos());
+        fetch(RAIZ_CB + '/chat/cliente?id=' + encodeURIComponent(id), { credentials: 'same-origin' })
             .then(function (res) { return res.json().then(function (d) { if (!res.ok) { throw new Error(d.error || SIN_CONEXION); } return d; }); })
             .then(function (d) { fila.remove(); burbuja('bot', d.texto); })
             .catch(function (err) { fila.remove(); burbuja('bot', err.message || SIN_CONEXION); });
     }
+    // "Mi duda no está": no hay chatbot de redes, así que se le indica dónde escribirnos.
+    function otraDuda(texto) {
+        burbuja('yo', texto);
+        const c = document.createElement('div');
+        c.className = 'space-y-2';
+        const p = document.createElement('p');
+        p.textContent = 'Para esa duda, escríbenos directamente a nuestro soporte en redes sociales y te atendemos personalmente:';
+        c.appendChild(p);
+        REDES.forEach(function (r) {
+            const a = document.createElement('a');
+            a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            a.className = 'block min-h-11 px-4 py-2.5 rounded-xl bg-cv-dark hover:bg-cv-green text-white text-center font-bold';
+            a.textContent = 'Ir a ' + r.nombre;
+            c.appendChild(a);
+        });
+        burbuja('bot', c);
+    }
+    function boton(texto, clase, accion) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = texto;
+        b.className = 'w-full min-h-11 px-4 py-2 rounded-xl text-left text-sm font-semibold cursor-pointer ' + clase;
+        b.addEventListener('click', accion);
+        chips.appendChild(b);
+    }
     function abrirPanel(v) {
         panel.hidden = !v; abrir.hidden = v;
         document.body.style.overflow = v && window.innerWidth < 768 ? 'hidden' : '';
-        if (v) texto.focus();
     }
 
-    const chips = document.getElementById('cbClienteChips');
+    const OTRA = 'Mi duda no corresponde a ninguna de estas preguntas';
+    function dibujarOpciones(lista) {
+        chips.innerHTML = '';
+        lista.forEach(function (f) {
+            boton(f.pregunta, 'bg-cv-cream border border-cv-dark/20 hover:border-cv-green', function () { preguntar(f.pregunta, f.id); });
+        });
+        boton(OTRA, 'bg-cv-green/10 border border-cv-green text-cv-dark', function () { otraDuda(OTRA); });
+    }
+    dibujarOpciones([]);   // la opción de redes siempre está, aunque no carguen las preguntas
     fetch(RAIZ_CB + '/chat/preguntas', { credentials: 'same-origin' })
         .then(function (res) { return res.ok ? res.json() : []; })
-        .then(function (lista) {
-            lista.slice(0, 5).forEach(function (f) {
-                const b = document.createElement('button');
-                b.type = 'button'; b.textContent = f.pregunta;
-                b.className = 'shrink-0 min-h-10 px-3 rounded-full bg-white border border-cv-dark/20 text-xs font-semibold cursor-pointer whitespace-nowrap';
-                b.addEventListener('click', function () { preguntar(f.pregunta, f.id); });
-                chips.appendChild(b);
-            });
-        })
-        .catch(function () { /* sin botones: el cliente aún puede escribir */ });
-    burbuja('bot', '¡Hola! Soy el asistente de Krocia. Pregúntame sobre pedidos, pagos, entregas o nuestros productos.');
+        .then(dibujarOpciones)
+        .catch(function () { /* queda solo la opción de redes sociales */ });
+    burbuja('bot', '¡Hola! Soy el asistente de Krocia. Elige abajo la pregunta que quieres resolver.');
 
     abrir.addEventListener('click', function () { abrirPanel(true); });
     document.getElementById('cbClienteCerrar').addEventListener('click', function () { abrirPanel(false); });
-    document.getElementById('cbClienteForm').addEventListener('submit', function (e) {
-        e.preventDefault(); preguntar(texto.value); texto.value = '';
-    });
 })();
 </script>
